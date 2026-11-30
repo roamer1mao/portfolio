@@ -108,7 +108,7 @@ function make(n) {
 }
 
 const SIZES = [6, 7, 8, 9]
-let n, reg, sol, hue, board, cells, hearts, state, t0, tid
+let n, reg, sol, hue, board, cells, hearts, hints, state, t0, tid
 let best = {}
 try { best = JSON.parse(localStorage.catgridBest) || {} } catch {}
 
@@ -137,6 +137,8 @@ function paint(r, c) {
 function hud() {
   $('hearts').textContent = '♥'.repeat(hearts) + '♡'.repeat(3 - hearts)
   $('best').textContent = best[n] ? 'BEST ' + fmt(best[n]) : ''
+  $('hint').textContent = hints ? `ヒント (${hints})` : 'ヒント'
+  $('hint').disabled = state !== 'play'
 }
 
 function draw() {
@@ -161,6 +163,7 @@ function reset() {
   t0 = 0
   board = Array.from({ length: n }, () => Array(n).fill(0))
   hearts = 3
+  hints = 0
   state = 'play'
   $('over').hidden = true
   $('time').textContent = '0:00'
@@ -190,7 +193,8 @@ function end(won) {
   clearInterval(tid)
   const ms = Date.now() - t0
   let sub = fmt(ms)
-  if (won && (!best[n] || ms < best[n])) {
+  if (won && hints) sub += `  ヒント${hints}回（ベスト対象外）`
+  else if (won && (!best[n] || ms < best[n])) {
     best[n] = ms
     try { localStorage.catgridBest = JSON.stringify(best) } catch {}
     sub += '  NEW BEST!'
@@ -202,14 +206,33 @@ function end(won) {
   hud()
 }
 
+function run() {
+  if (t0) return
+  t0 = Date.now()
+  tid = setInterval(() => ($('time').textContent = fmt(Date.now() - t0)), 250)
+}
+
+const solved = () => sol.every((col, i) => board[i][col] === 2)
+
+// まだ猫がいない行から1つ選んで、正解の位置に猫を置く
+function hint() {
+  if (state !== 'play') return
+  const rows = sol.map((_, r) => r).filter(r => board[r][sol[r]] !== 2)
+  const r = rows[rnd(rows.length)]
+  run()
+  board[r][sol[r]] = 2
+  hints++
+  paint(r, sol[r])
+  cells[r][sol[r]].classList.add('hint')
+  hud()
+  if (solved()) end(true)
+}
+
 function tap(r, c) {
   if (state !== 'play') return
   const v = board[r][c]
   if (v === 3) return
-  if (!t0) {
-    t0 = Date.now()
-    tid = setInterval(() => ($('time').textContent = fmt(Date.now() - t0)), 250)
-  }
+  run()
   if (v === 0) board[r][c] = 1
   else if (v === 2) board[r][c] = 0
   else if (sol[r] === c) board[r][c] = 2
@@ -220,7 +243,7 @@ function tap(r, c) {
   paint(r, c)
   hud()
   if (hearts === 0) end(false)
-  else if (sol.every((col, i) => board[i][col] === 2)) end(true)
+  else if (solved()) end(true)
 }
 
 $('board').addEventListener('click', e => {
@@ -228,6 +251,7 @@ $('board').addEventListener('click', e => {
   if (b) tap(+b.dataset.r, +b.dataset.c)
 })
 $('new').addEventListener('click', () => start())
+$('hint').addEventListener('click', hint)
 $('retry').addEventListener('click', () => state !== 'wait' && reset())
 $('again').addEventListener('click', () => start())
 
