@@ -88,23 +88,92 @@ function joined(n, g, v) {
   return seen.size === g.flat().filter(x => x === v).length
 }
 
-// 境界のマスを隣の色に付け替えて、答えが1通りになるまで絞る
+// 境界のマスを隣の色に付け替える。つながりが切れるなら何もしない。付け替えたら元に戻す関数を返す
+function nudge(n, g, cols) {
+  const r = rnd(n), c = rnd(n)
+  const v = g[r][c]
+  if (cols[r] === c) return
+  const near = DIRS.map(([dr, dc]) => g[r + dr]?.[c + dc]).filter(x => x >= 0 && x !== v)
+  if (!near.length) return
+  g[r][c] = near[rnd(near.length)]
+  if (joined(n, g, v)) return () => (g[r][c] = v)
+  g[r][c] = v
+}
+
+// 付け替えを繰り返して、答えが1通りになるまで絞る
 function make(n) {
   const cols = place(n)
   const g = grow(n, cols)
   let k = count(n, g, 40)
   for (let i = 0; k > 1 && i < 3000; i++) {
-    const r = rnd(n), c = rnd(n)
-    const v = g[r][c]
-    if (cols[r] === c) continue
-    const near = DIRS.map(([dr, dc]) => g[r + dr]?.[c + dc]).filter(x => x >= 0 && x !== v)
-    if (!near.length) continue
-    g[r][c] = near[rnd(near.length)]
-    const k2 = joined(n, g, v) ? count(n, g, 40) : 99
+    const undo = nudge(n, g, cols)
+    if (!undo) continue
+    const k2 = count(n, g, 40)
     if (k2 <= k) k = k2
-    else g[r][c] = v
+    else undo()
   }
   return k === 1 ? { g, cols } : make(n)
+}
+
+const combos = (a, k) => (k ? a.flatMap((x, i) => combos(a.slice(i + 1), k - 1).map(c => [x, ...c])) : [[]])
+
+// 仮置きなしの推理だけで解けるなら、猫の位置を返す
+function logical(n, g) {
+  const ok = Array.from({ length: n }, () => Array(n).fill(true))
+  const used = { r: new Set(), c: new Set(), g: new Set() }
+  const of = { r: r => r, c: (r, c) => c, g: (r, c) => g[r][c] }
+  const idx = [...Array(n).keys()]
+  const found = []
+  const live = () => idx.flatMap(r => idx.filter(c => ok[r][c]).map(c => [r, c]))
+  const put = (r, c) => {
+    found.push([r, c])
+    for (const k in of) used[k].add(of[k](r, c))
+    for (const i of idx) for (const j of idx) {
+      if (i === r && j === c) continue
+      if (i === r || j === c || g[i][j] === g[r][c] || (Math.abs(i - r) < 2 && Math.abs(j - c) < 2)) ok[i][j] = false
+    }
+  }
+  const step = () => {
+    const cells = live()
+    for (const k in of) for (const i of idx) {
+      if (used[k].has(i)) continue
+      const cs = cells.filter(([r, c]) => of[k](r, c) === i)
+      if (cs.length === 1) {
+        put(...cs[0])
+        return true
+      }
+    }
+    // k 個のブロック（行・列）の候補が k 本の行・列（ブロック）に収まるなら、その外側は消せる
+    for (const k of [1, 2]) for (const [a, b] of [['g', 'r'], ['g', 'c'], ['r', 'g'], ['c', 'g']]) {
+      for (const set of combos(idx.filter(i => !used[a].has(i)), k)) {
+        const lines = new Set(cells.filter(([r, c]) => set.includes(of[a](r, c))).map(([r, c]) => of[b](r, c)))
+        if (lines.size > k) continue
+        let hit = false
+        for (const [r, c] of cells) {
+          if (lines.has(of[b](r, c)) && !set.includes(of[a](r, c))) {
+            ok[r][c] = false
+            hit = true
+          }
+        }
+        if (hit) return true
+      }
+    }
+    return false
+  }
+  while (step());
+  return found.length === n ? found : null
+}
+
+// 答えが1通りのまま少しずつ動かして、推理だけで解ける盤面を探す
+function fair(n) {
+  for (;;) {
+    const p = make(n)
+    for (let i = 0; i < 300; i++) {
+      if (logical(n, p.g)) return p
+      const undo = nudge(n, p.g, p.cols)
+      if (undo && count(n, p.g, 2) !== 1) undo()
+    }
+  }
 }
 
 const SIZES = [6, 7, 8, 9]
@@ -179,7 +248,7 @@ function start(size = n) {
   $('board').classList.add('busy')
   for (const b of $('sizes').children) b.classList.toggle('on', +b.dataset.n === n)
   setTimeout(() => {
-    const p = make(n)
+    const p = fair(n)
     reg = p.g
     sol = p.cols
     hue = shuffle([...HUES])
