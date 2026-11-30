@@ -298,6 +298,7 @@ h2 {
 .project:hover::before { opacity: 1; }
 .project h3 { font-weight: 800; font-size: 1.5rem; letter-spacing: -0.03em; }
 .project p { margin-top: 0.6rem; color: var(--muted); }
+.badge { display: inline-block; margin-top: 0.6rem; padding: 0.15rem 0.6rem; border: 1px solid rgba(225, 0, 255, 0.4); border-radius: 999px; color: var(--magenta); font-size: 0.75rem; font-weight: 700; }
 .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.25rem; }
 .tags li { padding: 0.2rem 0.65rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 0.8rem; }
 .project-links { display: flex; gap: 1.25rem; margin-top: 1.25rem; font-weight: 700; }

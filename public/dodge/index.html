@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>dodge</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0d14; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: none; touch-action: none; }
+  #back { position: fixed; top: 12px; right: 16px; color: #9aa3b8; font: 600 13px ui-monospace, Menlo, monospace; text-decoration: none; }
+  #back:hover { color: #e8ecf4; }
+  #sc { position: fixed; right: 12px; bottom: 12px; width: 300px; height: 120px; border: 0; opacity: 0.5; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<a id="back" href="../">← portfolio</a>
+<iframe id="sc" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2358811739&visual=true&show_comments=false"></iframe>
+<script src="img/player.js"></script>
+<script>
+const cv = document.getElementById('c')
+const ctx = cv.getContext('2d')
+const TAU = Math.PI * 2
+let W, H
+
+function resize() {
+  const d = devicePixelRatio || 1
+  W = innerWidth
+  H = innerHeight
+  cv.width = W * d
+  cv.height = H * d
+  ctx.setTransform(d, 0, 0, d, 0, 0)
+}
+addEventListener('resize', resize)
+resize()
+
+let best = 0
+try { best = +localStorage.dodgeBest || 0 } catch {}
+
+const me = { x: W / 2, y: H * 0.8, tx: W / 2, ty: H * 0.8 }
+const boss = { x: W / 2, y: H * 0.2 }
+let state = 'title'
+let sparks = []
+let bullets, streams, t, graze, wait, stage, banner, deadAt, hp, inv, bgm
+
+cv.addEventListener('pointermove', e => { me.tx = e.clientX; me.ty = e.clientY })
+cv.addEventListener('pointerdown', e => {
+  me.tx = e.clientX; me.ty = e.clientY
+  if (state === 'title' || (state === 'over' && performance.now() - deadAt > 600)) start()
+})
+
+function pause(on) {
+  state = on ? 'pause' : 'play'
+  on ? bgm?.pause() : bgm?.play()
+}
+addEventListener('keydown', e => {
+  if (e.key !== 'p' && e.key !== 'P') return
+  if (state === 'play') pause(true)
+  else if (state === 'pause') pause(false)
+})
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state === 'play') pause(true)
+})
+
+function start() {
+  bullets = []; streams = []; sparks = []
+  t = 0; graze = 0; wait = 1.5; stage = 1; banner = 2; hp = 5; inv = 0
+  me.x = me.tx; me.y = me.ty
+  state = 'play'
+  bgm?.seekTo(0)
+  bgm?.play()
+}
+
+function shoot(x, y, a, v, k = 'dot', r = 5) {
+  bullets.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r, k, g: false })
+}
+
+const aim = () => Math.atan2(me.y - boss.y, me.x - boss.x)
+
+const pats = [
+  lv => {
+    const n = 8 + lv, a0 = Math.random() * TAU
+    for (let i = 0; i < n; i++) shoot(boss.x, boss.y, a0 + i / n * TAU, 110 + lv * 10)
+    return 1.1
+  },
+  lv => {
+    const a = aim(), k = 1 + (lv >> 2)
+    for (let i = -k; i <= k; i++) shoot(boss.x, boss.y, a + i * 0.28, 190 + lv * 12, 'diamond', 4)
+    return 0.6
+  },
+  lv => {
+    streams.push({ left: 2.5, acc: 0, a: Math.random() * TAU, spin: (Math.random() < 0.5 ? -1 : 1) * (2 + lv * 0.2), arms: 2 + (lv > 4) })
+    return 1.8
+  },
+  lv => {
+    const n = 6 + lv * 2
+    for (let i = 0; i < n; i++) {
+      bullets.push({ x: Math.random() * W, y: -10 - Math.random() * 300, vx: (Math.random() - 0.5) * 30, vy: 90 + lv * 8 + Math.random() * 60, r: 4, k: 'needle', g: false })
+    }
+    return 1.4
+  },
+  lv => {
+    const a = aim()
+    for (let i = 0; i < 6 + lv; i++) shoot(boss.x, boss.y, a + (Math.random() - 0.5) * 0.4, 120 + i * 25, 'big', 6)
+    return 1
+  },
+]
+
+function update(dt) {
+  if (state === 'pause') return
+  const f = Math.min(1, dt * 25)
+  me.x += (me.tx - me.x) * f
+  me.y += (me.ty - me.y) * f
+
+  for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt }
+  sparks = sparks.filter(s => s.life > 0)
+
+  if (state !== 'play') return
+
+  t += dt
+  const lv = Math.floor(t / 15) + 1
+  if (lv !== stage) { stage = lv; banner = 2 }
+  banner -= dt
+
+  boss.x = W / 2 + Math.sin(t * 0.5) * W * 0.3
+  boss.y = H * 0.2 + Math.sin(t * 0.9) * 30
+
+  wait -= dt
+  if (wait <= 0) {
+    const pool = pats.slice(0, Math.min(pats.length, lv + 1))
+    wait = pool[Math.random() * pool.length | 0](lv) * Math.max(0.6, 1 - lv * 0.05)
+    if (lv >= 5 && Math.random() < 0.3) pool[Math.random() * pool.length | 0](lv)
+  }
+
+  for (const s of streams) {
+    s.left -= dt
+    s.a += s.spin * dt
+    s.acc += dt
+    while (s.acc > 0.11) {
+      s.acc -= 0.11
+      for (let i = 0; i < s.arms; i++) shoot(boss.x, boss.y, s.a + i / s.arms * TAU, 140, 'dot', 4)
+    }
+  }
+  streams = streams.filter(s => s.left > 0)
+
+  for (const b of bullets) {
+    b.x += b.vx * dt
+    b.y += b.vy * dt
+    if (inv <= 0 && touch(b, b.r)) {
+      if (--hp <= 0) return die()
+      hit()
+    }
+    if (!b.g && touch(b, b.r + 10)) {
+      b.g = true
+      graze++
+      sparks.push({ x: me.x, y: me.y, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, life: 0.3, c: '#fff' })
+    }
+  }
+  bullets = bullets.filter(b => !b.dead && b.x > -50 && b.x < W + 50 && b.y > -400 && b.y < H + 50)
+  inv -= dt
+}
+
+// 自機の絵の不透明な部分を当たり判定にする
+let mask
+const ring = [[0, 0]]
+for (let i = 0; i < 12; i++) ring.push([Math.cos(i / 12 * TAU), Math.sin(i / 12 * TAU)])
+
+function touch(b, r) {
+  const { w, h, a } = mask
+  const ox = b.x - me.x + w / 2, oy = b.y - me.y + h / 2
+  if (ox < -r || oy < -r || ox > w + r || oy > h + r) return false
+  return ring.some(([cx, cy]) => {
+    const x = ox + cx * r | 0, y = oy + cy * r | 0
+    return x >= 0 && y >= 0 && x < w && y < h && a[(y * w + x) * 4 + 3] > 128
+  })
+}
+
+function hit() {
+  inv = 2
+  for (const b of bullets) {
+    if ((b.x - me.x) ** 2 + (b.y - me.y) ** 2 < 160 ** 2) b.dead = true
+  }
+  for (let i = 0; i < 20; i++) {
+    const a = Math.random() * TAU, v = 80 + Math.random() * 160
+    sparks.push({ x: me.x, y: me.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.4, c: '#ffd166' })
+  }
+}
+
+const score = () => Math.floor(t * 10) + graze * 25
+
+function die() {
+  state = 'over'
+  deadAt = performance.now()
+  bgm?.pause()
+  for (let i = 0; i < 40; i++) {
+    const a = Math.random() * TAU, v = 60 + Math.random() * 240
+    sparks.push({ x: me.x, y: me.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.6, c: '#ff6b6b' })
+  }
+  if (score() > best) {
+    best = score()
+    try { localStorage.dodgeBest = best } catch {}
+  }
+}
+
+const img = {}
+for (const n of ['player', 'player_glow', 'boss', 'boss_angry', 'dot', 'big', 'diamond', 'needle']) {
+  img[n] = new Image()
+  // file:// で開いても getImageData できるよう、判定に使う自機だけ data URL で読む
+  img[n].src = n === 'player' ? PLAYER : `img/${n}.png`
+}
+img.player.onload = () => {
+  const im = img.player, w = Math.round(im.width * 0.344), h = Math.round(im.height * 0.344)
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const x = c.getContext('2d')
+  x.drawImage(im, 0, 0, w, h)
+  mask = { w, h, a: x.getImageData(0, 0, w, h).data }
+}
+
+// 足元を y に揃えて描く。光る版・怒り版も同じ縮尺で重なるように
+function sprite(im, x, y, k) {
+  const w = im.width * k, h = im.height * k
+  ctx.drawImage(im, x - w / 2, y - h, w, h)
+}
+
+const shapes = { dot: 3.6, big: 3.6, diamond: 5, needle: 8 }
+
+function circle(x, y, r, c) {
+  ctx.fillStyle = c
+  ctx.beginPath()
+  ctx.arc(x, y, r, 0, TAU)
+  ctx.fill()
+}
+
+function text(s, x, y, size, c = '#e8ecf4', align = 'center') {
+  ctx.font = `600 ${size}px ui-monospace, Menlo, monospace`
+  ctx.textAlign = align
+  ctx.fillStyle = c
+  ctx.fillText(s, x, y)
+}
+
+function draw() {
+  ctx.fillStyle = 'rgba(11,13,20,0.35)'
+  ctx.fillRect(0, 0, W, H)
+
+  if (state !== 'title') {
+    sprite(stage >= 4 ? img.boss_angry : img.boss, boss.x, boss.y + 42, 0.525)
+
+    for (const b of bullets) {
+      const im = img[b.k], h = b.r * shapes[b.k], w = im.width * h / im.height
+      ctx.save()
+      ctx.translate(b.x, b.y)
+      ctx.rotate(Math.atan2(b.vy, b.vx) + Math.PI / 2)
+      ctx.drawImage(im, -w / 2, -h / 2, w, h)
+      ctx.restore()
+    }
+  }
+
+  for (const s of sparks) {
+    ctx.globalAlpha = Math.min(1, s.life * 2)
+    circle(s.x, s.y, 2, s.c)
+  }
+  ctx.globalAlpha = 1
+
+  if (state !== 'over') {
+    sprite(inv > 0 ? img.player_glow : img.player, me.x, me.y + 22, 0.344)
+  }
+
+  if (state === 'title') {
+    text('DODGE', W / 2, H * 0.42, 56)
+    text('マウスで避ける。かすると加点。', W / 2, H * 0.42 + 44, 16, '#9aa3b8')
+    text('クリックで開始 / P でポーズ', W / 2, H * 0.42 + 80, 16, '#5ef2c2')
+    if (best) text(`BEST ${best}`, W / 2, H * 0.42 + 116, 14, '#9aa3b8')
+    text('Created by Claude Code — vibe coded', W / 2, H - 28, 13, '#9aa3b8')
+    return
+  }
+
+  text(`SCORE ${score()}`, 16, 28, 16, '#e8ecf4', 'left')
+  text(`GRAZE ${graze}   STAGE ${stage}   BEST ${best}`, 16, 50, 13, '#9aa3b8', 'left')
+  text('♥'.repeat(Math.max(hp, 0)) + '♡'.repeat(5 - Math.max(hp, 0)), 16, 76, 18, '#ff6b6b', 'left')
+
+  if (state === 'play' && banner > 0) {
+    ctx.globalAlpha = Math.min(1, banner)
+    text(`STAGE ${stage}`, W / 2, H / 2, 40, '#ffd166')
+    ctx.globalAlpha = 1
+  }
+
+  if (state === 'over') {
+    text('GAME OVER', W / 2, H * 0.42, 48, '#ff6b6b')
+    text(`${score()} 点  (${t.toFixed(1)}s / graze ${graze})`, W / 2, H * 0.42 + 40, 16)
+    text('クリックでリトライ', W / 2, H * 0.42 + 76, 16, '#5ef2c2')
+  }
+
+  if (state === 'pause') {
+    text('PAUSE', W / 2, H * 0.42, 48)
+    text('P で再開', W / 2, H * 0.42 + 40, 16, '#5ef2c2')
+  }
+}
+
+let last = performance.now()
+function loop(now) {
+  update(Math.min((now - last) / 1000, 1 / 30))
+  last = now
+  draw()
+  requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop)
+
+</script>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+{
+  const w = SC.Widget('sc')
+  w.bind(SC.Widget.Events.READY, () => { bgm = w; w.setVolume(60); if (state === 'play') w.play() })
+  w.bind(SC.Widget.Events.FINISH, () => { if (state === 'play') { w.seekTo(0); w.play() } })
+}
+</script>
+</body>
+</html>
