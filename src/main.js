@@ -52,6 +52,15 @@ const CONFIG = {
       claude: "created",
     },
     {
+      title: "Cat Grid",
+      description: "各行・各列・各色のブロックに猫を1匹ずつ置く論理パズル。盤面は毎回自動で生成される。",
+      descriptionEn: "A logic puzzle: place one cat in every row, column and color block. Every board is generated fresh.",
+      tags: ["JavaScript", "Puzzle"],
+      demo: `${import.meta.env.BASE_URL}catgrid/`,
+      code: "#",
+      claude: "created",
+    },
+    {
       title: "nacut linux",
       description: "私が初めて作ったlinuxディストリビューションで、linuxカーネルベースのOS",
       descriptionEn: "The first Linux distribution I created—an OS based on the Linux kernel.",

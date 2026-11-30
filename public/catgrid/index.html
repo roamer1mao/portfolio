@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <title>Cat Grid</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div>
+        <p class="eyebrow">CAT PUZZLE</p>
+        <h1>Cat Grid</h1>
+      </div>
+      <a class="back" href="../">← portfolio</a>
+    </header>
+
+    <section class="card">
+      <div id="sizes" class="sizes" role="group" aria-label="盤面の大きさ"></div>
+      <div class="bar">
+        <span id="hearts" class="hearts" aria-label="残りのハート"></span>
+        <output id="time" class="time">0:00</output>
+        <span id="best" class="best"></span>
+      </div>
+      <div id="board" class="board" aria-label="盤面"></div>
+      <div id="over" class="over" hidden>
+        <p id="over-title" class="over-title"></p>
+        <p id="over-sub" class="over-sub"></p>
+        <button id="again" class="primary" type="button">新しい盤面</button>
+      </div>
+      <div class="btns">
+        <button id="new" class="primary" type="button">新しい盤面</button>
+        <button id="retry" type="button">やり直す</button>
+      </div>
+    </section>
+
+    <section class="card rules">
+      <h2>遊び方</h2>
+      <ul>
+        <li>各行・各列・各色のブロックに、猫を1匹ずつ置く。</li>
+        <li>猫同士は、斜めでも隣り合えない。</li>
+        <li>マスをタップするたびに、空 → × → 猫 の順に変わる。</li>
+        <li>間違った場所に猫を置くとハートが1つ減る。3回間違えると終わり。</li>
+      </ul>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
