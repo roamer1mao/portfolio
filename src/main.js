@@ -39,6 +39,7 @@ const CONFIG = {
       tags: ["JavaScript", "Canvas"],
       demo: `${import.meta.env.BASE_URL}tetris/`,
       code: "#",
+      claude: true,
     },
     {
       title: "nacut linux",
