@@ -117,16 +117,19 @@ function make(n) {
 
 const combos = (a, k) => (k ? a.flatMap((x, i) => combos(a.slice(i + 1), k - 1).map(c => [x, ...c])) : [[]])
 
-// 仮置きなしの推理だけで解けるなら、猫の位置を返す
+// 仮置きなしの推理だけで解けるなら、猫が確定していく順番と理由を返す
 function logical(n, g) {
   const ok = Array.from({ length: n }, () => Array(n).fill(true))
   const used = { r: new Set(), c: new Set(), g: new Set() }
   const of = { r: r => r, c: (r, c) => c, g: (r, c) => g[r][c] }
   const idx = [...Array(n).keys()]
-  const found = []
+  const steps = []
+  let why = []
+  // 理由は文字列と { g: ブロック番号 } の並び。ブロックは色の四角で表示する
+  const name = (k, i) => (k === 'g' ? { g: i } : `${i + 1}${k === 'r' ? '行目' : '列目'}`)
+  const list = xs => xs.flatMap((x, j) => (j ? ['と', x] : [x]))
   const live = () => idx.flatMap(r => idx.filter(c => ok[r][c]).map(c => [r, c]))
   const put = (r, c) => {
-    found.push([r, c])
     for (const k in of) used[k].add(of[k](r, c))
     for (const i of idx) for (const j of idx) {
       if (i === r && j === c) continue
@@ -139,7 +142,10 @@ function logical(n, g) {
       if (used[k].has(i)) continue
       const cs = cells.filter(([r, c]) => of[k](r, c) === i)
       if (cs.length === 1) {
-        put(...cs[0])
+        const [r, c] = cs[0]
+        steps.push({ cat: [r, c], why: [...why.slice(-2), [name(k, i), 'は、ここにしか置けない']] })
+        why = []
+        put(r, c)
         return true
       }
     }
@@ -155,13 +161,17 @@ function logical(n, g) {
             hit = true
           }
         }
-        if (hit) return true
+        if (hit) {
+          const to = list([...lines].map(x => name(b, x)))
+          why.push([...list(set.map(x => name(a, x))), 'の候補は全部', ...to, ' → ', ...to, 'の他のマスには置けない'])
+          return true
+        }
       }
     }
     return false
   }
   while (step());
-  return found.length === n ? found : null
+  return steps.length === n ? steps : null
 }
 
 // 答えが1通りのまま少しずつ動かして、推理だけで解ける盤面を探す
@@ -169,7 +179,8 @@ function fair(n) {
   for (;;) {
     const p = make(n)
     for (let i = 0; i < 300; i++) {
-      if (logical(n, p.g)) return p
+      const plan = logical(n, p.g)
+      if (plan) return { ...p, plan }
       const undo = nudge(n, p.g, p.cols)
       if (undo && count(n, p.g, 2) !== 1) undo()
     }
@@ -177,7 +188,7 @@ function fair(n) {
 }
 
 const SIZES = [6, 7, 8, 9]
-let n, reg, sol, hue, board, cells, hearts, hints, state, t0, tid
+let n, reg, sol, plan, hue, board, cells, hearts, hints, state, t0, tid
 let best = {}
 try { best = JSON.parse(localStorage.catgridBest) || {} } catch {}
 
@@ -235,6 +246,7 @@ function reset() {
   hints = 0
   state = 'play'
   $('over').hidden = true
+  $('note').hidden = true
   $('time').textContent = '0:00'
   draw()
   hud()
@@ -251,6 +263,7 @@ function start(size = n) {
     const p = fair(n)
     reg = p.g
     sol = p.cols
+    plan = p.plan
     hue = shuffle([...HUES])
     $('board').classList.remove('busy')
     reset()
@@ -283,16 +296,25 @@ function run() {
 
 const solved = () => sol.every((col, i) => board[i][col] === 2)
 
-// まだ猫がいない行から1つ選んで、正解の位置に猫を置く
+const swatch = v => {
+  const el = document.createElement('i')
+  el.className = 'sw'
+  el.style.background = `hsl(${hue[v]} 55% 26%)`
+  return el
+}
+
+// 推理で次に確定する猫を置いて、理由を表示する
 function hint() {
   if (state !== 'play') return
-  const rows = sol.map((_, r) => r).filter(r => board[r][sol[r]] !== 2)
-  const r = rows[rnd(rows.length)]
+  const { cat: [r, c], why } = plan.find(s => board[s.cat[0]][s.cat[1]] !== 2)
   run()
-  board[r][sol[r]] = 2
+  board[r][c] = 2
   hints++
-  paint(r, sol[r])
-  cells[r][sol[r]].classList.add('hint')
+  paint(r, c)
+  cells[r][c].classList.add('hint')
+  const say = parts => parts.map(p => (typeof p === 'string' ? p : swatch(p.g)))
+  $('note').replaceChildren(...why.flatMap((w, i) => [...(i ? ['。 '] : []), ...say(w)]), ` → ${r + 1}行${c + 1}列に猫を置いた`)
+  $('note').hidden = false
   hud()
   if (solved()) end(true)
 }

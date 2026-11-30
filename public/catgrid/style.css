@@ -58,6 +58,9 @@ button.primary:hover { background: #ececf1; }
 .cell img { position: absolute; left: 50%; top: 50%; width: 130%; transform: translate(-50%, -50%); image-rendering: pixelated; mix-blend-mode: screen; pointer-events: none; user-select: none; }
 .cell img.ghost { opacity: 0.4; }
 
+.note { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.05); color: var(--muted); font-size: 13px; line-height: 1.8; }
+.note[hidden] { display: none; }
+.sw { display: inline-block; width: 12px; height: 12px; margin: 0 2px; border-radius: 3px; vertical-align: -1px; }
 .cell.hint { animation: glow 0.9s ease-out; }
 button:disabled { opacity: 0.4; cursor: default; }
 button:disabled:hover { border-color: var(--line); }
