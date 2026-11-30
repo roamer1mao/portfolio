@@ -7,7 +7,11 @@ Vite、Vanilla JavaScript、CSSで作られた1ページのポートフォリオ
 ```text
 .
 ├── index.html          # HTMLエントリ
-├── public/             # そのまま配信する静的ファイル（favicon.svg、favicon-32.png、apple-touch-icon.png）
+├── public/             # そのまま配信する静的ファイル（favicon、logo.png、ミニアプリ）
+│   ├── dodge/          # 弾幕を避けるゲーム
+│   ├── tetris/         # テトリス
+│   ├── pomodoro/       # ポモドーロタイマーと学習ログ
+│   └── catgrid/        # 猫の論理パズル
 ├── src/main.js         # 表示内容と画面の挙動
 ├── src/scene.js        # ヒーローの3Dシーン（three.js、遅延読み込み）
 ├── src/cockpit.svg     # ヒーロー手前の運転席
@@ -44,6 +48,14 @@ bun run preview
 ```
 
 生成物は `dist/` に出力されます。`dist/` と `node_modules/` はGit管理しません。
+
+## ミニアプリの追加
+
+1. `public/<名前>/` に `index.html`、CSS、JS を置く（ビルド不要。戻るリンクは `../`、共通の画像は `../logo.png` のように相対パスで書く）。
+2. `src/main.js` の `CONFIG.projects` にカードを足す。リンクは `demo: \`${import.meta.env.BASE_URL}<名前>/\``。
+   - `claude: "created"` か `"implemented"` で「Claude Code」のクレジットのバッジが付く。
+   - `tool: true` を付けると、リンクの文言が「プレイ / Play」ではなく「開く / Open」になる。
+3. `BASE=/portfolio/ bun run build` で、サブパスでも相対パスが壊れないことを確認する。
 
 ## 公開前の確認
 
