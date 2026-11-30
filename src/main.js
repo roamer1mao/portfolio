@@ -49,7 +49,7 @@ const CONFIG = {
       demo: `${import.meta.env.BASE_URL}pomodoro/`,
       code: "#",
       tool: true,
-      claude: "implemented",
+      claude: "created",
     },
     {
       title: "nacut linux",
