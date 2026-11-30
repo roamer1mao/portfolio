@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="ivage/png" href="site.png">
+  <title>Tetris</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="back" href="../">← portfolio</a>
+  <main class="app">
+    <header class="title-row">
+      <div>
+        <p class="eyebrow">ARCADE MODE</p>
+        <h1>TETRIS</h1>
+      </div>
+      <button class="icon-button" id="pauseButton" type="button" aria-label="Pause game">Ⅱ</button>
+    </header>
+
+    <section class="game-layout">
+      <aside class="panel stats-panel">
+        <div class="stat">
+          <span class="stat-label">SCORE</span>
+          <strong id="score">000000</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">LINES</span>
+          <strong id="lines">0</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">LEVEL</span>
+          <strong id="level">01</strong>
+        </div>
+      </aside>
+
+      <div class="board-wrap">
+        <canvas id="board" width="300" height="600" aria-label="Tetris board"></canvas>
+        <div class="overlay visible" id="overlay">
+          <div class="overlay-card">
+            <p id="overlayLabel">READY?</p>
+            <h2 id="overlayTitle">TETRIS</h2>
+            <button id="startButton" type="button">スタート</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel side-panel">
+        <div class="next-box">
+          <span class="stat-label">NEXT</span>
+          <canvas id="next" width="120" height="120"></canvas>
+        </div>
+      </aside>
+    </section>
+
+    <nav class="mobile-controls" aria-label="Game controls">
+      <button type="button" data-action="left" aria-label="Move left">←</button>
+      <button type="button" data-action="rotate" aria-label="Rotate">↻</button>
+      <button type="button" data-action="right" aria-label="Move right">→</button>
+      <button type="button" data-action="down" aria-label="Soft drop">↓</button>
+    </nav>
+
+    <p class="keyboard-help">← → 移動　↑ 回転　↓ ソフトドロップ　スペース ハードドロップ　P ポーズ</p>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

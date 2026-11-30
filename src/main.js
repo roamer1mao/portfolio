@@ -33,6 +33,14 @@ const CONFIG = {
       claude: true,
     },
     {
+      title: "TETRIS",
+      description: "ブラウザで遊べるシンプルなテトリス。キーボードでもスマホのボタンでも操作できる。",
+      descriptionEn: "A simple browser Tetris, playable with the keyboard or on-screen buttons on mobile.",
+      tags: ["JavaScript", "Canvas"],
+      demo: `${import.meta.env.BASE_URL}tetris/`,
+      code: "#",
+    },
+    {
       title: "nacut linux",
       description: "私が初めて作ったlinuxディストリビューションで、linuxカーネルベースのOS",
       descriptionEn: "The first Linux distribution I created—an OS based on the Linux kernel.",
