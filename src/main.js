@@ -30,7 +30,7 @@ const CONFIG = {
       tags: ["JavaScript", "Canvas"],
       demo: `${import.meta.env.BASE_URL}dodge/`,
       code: "#",
-      claude: true,
+      claude: "created",
     },
     {
       title: "TETRIS",
@@ -39,7 +39,7 @@ const CONFIG = {
       tags: ["JavaScript", "Canvas"],
       demo: `${import.meta.env.BASE_URL}tetris/`,
       code: "#",
-      claude: true,
+      claude: "implemented",
     },
     {
       title: "nacut linux",
@@ -104,7 +104,7 @@ const TRANSLATIONS = {
     "facts.age": "年齢", "facts.location": "拠点", "facts.role": "役割", "facts.core": "中心言語",
     "sections.skills": "使用技術", "sections.projects": "つくったもの",
     "contact.title": "新しいプロジェクトの話、<br>お気軽にどうぞ。", "contact.description": "お仕事のご相談や雑談まで、メールまたは各SNSからお気軽にご連絡ください。",
-    "project.demo": "プレイ", "project.code": "Code", "project.claude": "実装：Claude Code", "footer.top": "トップへ戻る", "language.label": "EN"
+    "project.demo": "プレイ", "project.code": "Code", "project.claude.created": "制作：Claude Code", "project.claude.implemented": "実装：Claude Code", "footer.top": "トップへ戻る", "language.label": "EN"
   },
   en: {
     "nav.about": "About", "nav.skills": "Skills", "nav.projects": "Projects", "nav.contact": "Contact",
@@ -114,7 +114,7 @@ const TRANSLATIONS = {
     "facts.age": "Age", "facts.location": "Based in", "facts.role": "Role", "facts.core": "Core language",
     "sections.skills": "Skills", "sections.projects": "Selected work",
     "contact.title": "Have a project in mind?<br>Let's talk.", "contact.description": "For work inquiries or just a conversation, feel free to reach out by email or social media.",
-    "project.demo": "Play", "project.code": "Code", "project.claude": "Implemented by Claude Code", "footer.top": "Back to top", "language.label": "JA"
+    "project.demo": "Play", "project.code": "Code", "project.claude.created": "Created by Claude Code", "project.claude.implemented": "Implemented by Claude Code", "footer.top": "Back to top", "language.label": "JA"
   }
 };
 
@@ -163,7 +163,7 @@ function renderProjects(projects) {
       return `
       <article class="project">
         <h3>${p.title}</h3>
-        ${p.claude ? `<span class="badge">${t("project.claude")}</span>` : ""}
+        ${p.claude ? `<span class="badge">${t(`project.claude.${p.claude}`)}</span>` : ""}
         <p>${lang === "en" ? p.descriptionEn : p.description}</p>
         <ul class="tags">${p.tags.map((tag) => `<li>${tag}</li>`).join("")}</ul>
         ${links ? `<div class="project-links">${links}</div>` : ""}
