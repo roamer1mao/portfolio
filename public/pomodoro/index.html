@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <title>Focus Timer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div>
+        <p class="eyebrow">POMODORO</p>
+        <h1>Focus Timer</h1>
+      </div>
+      <a class="back" href="../">← portfolio</a>
+    </header>
+
+    <section class="card timer">
+      <p id="mode" class="mode">集中</p>
+      <div class="ring">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8b00ff"/>
+              <stop offset="1" stop-color="#e100ff"/>
+            </linearGradient>
+          </defs>
+          <circle class="track" cx="100" cy="100" r="90"/>
+          <circle id="arc" class="arc" cx="100" cy="100" r="90"/>
+        </svg>
+        <output id="time" class="time" aria-live="off">25:00</output>
+      </div>
+      <input id="task" class="task" type="text" maxlength="40" placeholder="何をやる？（記録に残る）" aria-label="今やること">
+      <div class="btns">
+        <button id="main" class="primary" type="button">スタート</button>
+        <button id="reset" type="button">リセット</button>
+        <button id="skip" type="button">スキップ</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>設定（分）</h2>
+      <div class="cfg">
+        <label>集中 <input id="cfg-focus" type="number" min="1" max="180"></label>
+        <label>休憩 <input id="cfg-short" type="number" min="1" max="60"></label>
+        <label>長休憩 <input id="cfg-long" type="number" min="1" max="120"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>記録</h2>
+      <p id="today" class="today"></p>
+      <div id="week" class="week" aria-label="直近7日の集中時間"></div>
+      <ul id="recent" class="recent"></ul>
+      <button id="clear" class="link" type="button">記録を消去</button>
+    </section>
+
+    <p class="foot">データはこのブラウザの中だけに保存されます。</p>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
