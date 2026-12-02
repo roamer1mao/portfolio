@@ -24,7 +24,7 @@ Vite、Vanilla JavaScript、CSSで作られた1ページのポートフォリオ
 ├── .github/            # GitHub Pages へのデプロイ（workflows/）と Dependabot の設定
 ├── package.json        # 開発・ビルドコマンド、Bun のバージョン
 ├── bun.lock            # Bunの依存関係ロック
-└── LICENSE             # All rights reserved
+└── LICENSE             # ミニアプリは MIT、それ以外は All rights reserved
 ```
 
 ## セットアップ
@@ -75,4 +75,7 @@ bun run preview
 
 ## ライセンス
 
-見るために公開しているリポジトリで、コピー・改変・再配布の許可は出していません（`LICENSE` の All rights reserved）。使いたいときは、事前に連絡してください。
+- **ミニアプリのコード**（`public/` の dodge・tetris・pomodoro・catgrid・regex）は MIT ライセンスです。自由に使えます。
+- **それ以外**（ポートフォリオ本体、文章、デザイン、`public/dodge/img/` の画像、`public/logo.png`）は、見るために公開しているだけで、コピー・改変・再配布の許可は出していません。使いたいときは、事前に連絡してください。
+
+詳しくは `LICENSE` を見てください。

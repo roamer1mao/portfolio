@@ -1,9 +1,50 @@
-Copyright (c) 2026 Yu Kamisawa. All rights reserved.
+Copyright (c) 2026 Yu Kamisawa.
 
-This repository is published so that it can be viewed. No license is granted
-to copy, modify, redistribute or use the source code, text, images or other
-content in it, in whole or in part, without the author's prior written
-permission.
+This repository has two parts with different terms.
 
-Third-party material (for example SoundCloud embeds and Google Fonts) belongs
-to its respective owners and is not covered by this notice.
+
+1. The mini apps: MIT License
+-----------------------------
+
+The source code of the mini apps in these folders is released under the MIT
+License below:
+
+  public/dodge/index.html
+  public/tetris/
+  public/pomodoro/
+  public/catgrid/
+  public/regex/
+
+Not covered by the MIT License, even inside those folders:
+
+  - Images and other artwork: public/dodge/img/ (including player.js, which
+    embeds an image) and public/logo.png
+  - Third-party material such as SoundCloud embeds and Google Fonts, which
+    belongs to its respective owners
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of the files listed above (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use, copy, modify,
+merge, publish, distribute, sublicense, and/or sell copies of the Software,
+and to permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+2. Everything else: All rights reserved
+---------------------------------------
+
+All other content in this repository (the portfolio site itself, its text,
+images and design, and the files named above as not covered) is published so
+that it can be viewed. No license is granted to copy, modify, redistribute or
+use it, in whole or in part, without the author's prior written permission.
