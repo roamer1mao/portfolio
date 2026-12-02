@@ -1,13 +1,15 @@
 # Portfolio Site
 
-Vite、Vanilla JavaScript、CSSで作られた1ページのポートフォリオサイトです。
+Vite、Vanilla JavaScript、CSSで作られた1ページのポートフォリオサイトです。ヒーローは three.js の運転席のシーンで、ブラウザだけで動く小さなアプリ（ミニアプリ）も置いてあります。
+
+公開先: https://roamer1mao.github.io/portfolio/
 
 ## 構成
 
 ```text
 .
 ├── index.html          # HTMLエントリ
-├── public/             # そのまま配信する静的ファイル（favicon、logo.png、ミニアプリ）
+├── public/             # そのまま配信する静的ファイル（アイコン、logo.png、og.jpg、ミニアプリ）
 │   ├── dodge/          # 弾幕を避けるゲーム
 │   ├── tetris/         # テトリス
 │   ├── pomodoro/       # ポモドーロタイマーと学習ログ
@@ -50,6 +52,8 @@ bun run preview
 
 生成物は `dist/` に出力されます。`dist/` と `node_modules/` はGit管理しません。
 
+ベースパスはデプロイ時にリポジトリ名から自動で決まります。手元でサブパスを試すなら `BASE=/portfolio/ bun run build` です。
+
 ## ミニアプリの追加
 
 1. `public/<名前>/` に `index.html`、CSS、JS を置く（ビルド不要。戻るリンクは `../`、共通の画像は `../logo.png` のように相対パスで書く）。
@@ -58,18 +62,10 @@ bun run preview
    - `tool: true` を付けると、リンクの文言が「プレイ / Play」ではなく「開く / Open」になる。
 3. `BASE=/portfolio/ bun run build` で、サブパスでも相対パスが壊れないことを確認する。
 
-## 公開前の確認
+## 公開のしくみ
 
-- `src/main.js` の名前、紹介、リンク、連絡先を本人用の内容に更新する。
-- 外部リンクとモバイル表示を確認する。
-- `bun run build` が成功することを確認する。
-- ベースパスはデプロイ時にリポジトリ名から自動で決まる（手元でサブパスを試すなら `BASE=/名前/ bun run build`）。
+`main` へ push すると、`.github/workflows/deploy.yml` がビルドして GitHub Pages に公開します（1〜2分）。結果は Actions タブの `Deploy to Pages` で見られます。
 
-## GitHub Pagesへの公開
-
-`main` へ push すると `.github/workflows/deploy.yml` がビルドして公開します。
-
-1. GitHub でリポジトリを作り、`main` を push する
-2. Settings → Pages → Source を **GitHub Actions** にする
-3. Actions タブで `Deploy to Pages` が成功したら `https://<ユーザー名>.github.io/<リポジトリ名>/` で見られる
-   （リポジトリ名が `<ユーザー名>.github.io` なら `/` 直下）
+- 公開URLは `https://roamer1mao.github.io/portfolio/`。リポジトリ名を変えると、URLも変わります。
+- `index.html` の `og:image`・`og:url`・`canonical` はURLを直接書いているので、URLが変わったら直します。
+- フォークして使うときは、Settings → Pages → Source を **GitHub Actions** にします（リポジトリ名が `<ユーザー名>.github.io` なら `/` 直下に公開されます）。

@@ -1,7 +1,9 @@
 {
   "name": "my-portfolio",
   "version": "0.0.0",
+  "description": "Personal portfolio: a three.js hero and small browser mini apps",
   "private": true,
+  "packageManager": "bun@1.4.5",
   "type": "module",
   "scripts": {
     "dev": "vite",
