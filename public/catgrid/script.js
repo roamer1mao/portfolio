@@ -191,7 +191,10 @@ const SIZES = [6, 7, 8, 9]
 const NAMES = ['空', '×', '猫', '間違い']
 let n, reg, sol, plan, hue, board, cells, hearts, hints, state, t0, tid
 let best = {}
-try { best = JSON.parse(localStorage.catgridBest) || {} } catch {}
+try {
+  const saved = JSON.parse(localStorage.catgridBest)
+  if (saved && typeof saved === 'object' && !Array.isArray(saved)) best = saved
+} catch {}
 
 // 画面には出さず、結果やヒントを読み上げに回す
 const speak = s => { $('live').textContent = s }

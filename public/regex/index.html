@@ -25,7 +25,7 @@
       <h2>パターン</h2>
       <div class="pat">
         <span class="slash">/</span>
-        <input id="pat" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="正規表現のパターン">
+        <input id="pat" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="500" aria-label="正規表現のパターン">
         <span class="slash">/</span>
         <div id="flags" class="flags" aria-label="フラグ">
           <button type="button" data-f="g" title="g: 全部探す">g</button>
@@ -37,12 +37,13 @@
         </div>
       </div>
       <p id="err" class="err" role="alert"></p>
+      <p id="note" class="note" hidden>共有リンクの内容です。中身を確認して、よければ <button id="go" type="button">実行</button> を押してください。</p>
       <div id="presets" class="presets" aria-label="よく使うパターン"></div>
     </section>
 
     <section class="card">
       <h2>テキスト</h2>
-      <textarea id="txt" rows="6" spellcheck="false" aria-label="試すテキスト"></textarea>
+      <textarea id="txt" rows="6" spellcheck="false" maxlength="20000" aria-label="試すテキスト"></textarea>
     </section>
 
     <section class="card">
@@ -53,7 +54,7 @@
 
     <section class="card">
       <h2>置換</h2>
-      <input id="rep" class="rep" type="text" spellcheck="false" autocomplete="off" placeholder="置換後の文字列（$1、$&lt;名前&gt; が使える）" aria-label="置換後の文字列">
+      <input id="rep" class="rep" type="text" spellcheck="false" autocomplete="off" maxlength="500" placeholder="置換後の文字列（$1、$&lt;名前&gt; が使える）" aria-label="置換後の文字列">
       <pre id="out" class="out"></pre>
     </section>
 

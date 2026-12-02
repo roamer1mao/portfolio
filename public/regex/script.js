@@ -25,27 +25,16 @@ const PRESETS = [
   { name: 'ひらがな', pat: '[ぁ-ん]+', flags: 'g', txt: 'きょうは Regex を つかって あそぶ' },
 ]
 
-// 一致の処理は Worker で。(a+)+$ のようなバックトラックの爆発でも、本体が固まらない
-const SRC = `
-onmessage = ({ data: { id, pat, flags, txt, rep } }) => {
-  const t0 = performance.now()
-  let re
-  try { re = new RegExp(pat, flags) } catch (e) { return postMessage({ id, err: e.message }) }
-  const one = !flags.includes('g')
-  const hits = []
-  for (const m of txt.matchAll(one ? new RegExp(pat, flags + 'g') : re)) {
-    hits.push({ at: m.index, s: m[0], g: m.slice(1), n: m.groups ? { ...m.groups } : null })
-    if (one || hits.length >= 1000) break
-  }
-  const out = rep === '' ? null : txt.replace(re, rep)
-  postMessage({ id, hits, out, ms: Math.round(performance.now() - t0), capped: hits.length >= 1000 })
-}`
-
-const pick = o => Object.fromEntries(['pat', 'flags', 'txt', 'rep'].map(k => [k, String(o[k] ?? '')]))
+// 長さの上限。共有リンクや保存データから来る値も、ここで切り詰める
+const MAX = { pat: 500, flags: 8, txt: 20000, rep: 500 }
+const pick = o => Object.fromEntries(Object.keys(MAX).map(k => [k, String(o[k] ?? '').slice(0, MAX[k])]))
 const shared = location.hash.startsWith('#s=')
   ? (() => { try { return JSON.parse(decodeURIComponent(location.hash.slice(3))) } catch { return null } })()
   : null
+if (shared) history.replaceState(null, '', location.pathname + location.search)
 let st = pick({ ...PRESETS[0], ...(shared ?? load('rx.state', {})) })
+// 共有リンクの内容は、確認してもらうまで実行しない
+let armed = !shared
 
 let worker
 let seq = 0
@@ -53,7 +42,7 @@ let timer
 let wait
 
 function spawn() {
-  worker = new Worker(URL.createObjectURL(new Blob([SRC], { type: 'text/javascript' })))
+  worker = new Worker('worker.js')
   worker.onmessage = e => {
     if (e.data.id !== seq) return
     clearTimeout(timer)
@@ -64,7 +53,8 @@ function spawn() {
 function run() {
   const id = ++seq
   clearTimeout(timer)
-  if (!st.pat) return show({})
+  $('note').hidden = armed
+  if (!armed || !st.pat) return show({})
   worker.postMessage({ id, ...st })
   timer = setTimeout(() => {
     worker.terminate()
@@ -85,7 +75,7 @@ function show({ err, hits = [], out, ms, capped }) {
   })
   view.append(st.txt.slice(pos))
 
-  $('count').textContent = err || !st.pat ? '' : hits.length ? `${hits.length} 件${capped ? '（上限で打ち切り）' : ''} · ${ms}ms` : '一致なし'
+  $('count').textContent = err || !st.pat || !armed ? '' : hits.length ? `${hits.length} 件${capped ? '（上限で打ち切り）' : ''} · ${ms}ms` : '一致なし'
 
   const list = $('list')
   list.textContent = ''
@@ -117,6 +107,7 @@ function sync() {
 }
 
 function change() {
+  armed = true
   save('rx.state', st)
   clearTimeout(wait)
   wait = setTimeout(run, 120)
@@ -150,6 +141,8 @@ $('share').onclick = async () => {
   $('share').textContent = msg
   setTimeout(() => { $('share').textContent = '共有リンクをコピー' }, 1500)
 }
+
+$('go').onclick = () => { armed = true; run() }
 
 spawn()
 sync()

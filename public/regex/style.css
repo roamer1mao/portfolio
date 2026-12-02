@@ -49,6 +49,9 @@ input::placeholder { color: #8f8f99; font-family: "Plus Jakarta Sans", "Noto San
 .flags button[aria-pressed="true"] { border-color: #fff; background: #fff; color: #000; }
 
 .err { min-height: 1.5em; margin: 10px 0 0; color: #ff7a90; font: 12px/1.5 var(--mono); }
+.note { margin: 10px 0 0; color: var(--muted); font-size: 13px; line-height: 2.2; }
+.note[hidden] { display: none; }
+.note button { padding: 4px 14px; font-size: 13px; }
 .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .chip { padding: 5px 12px; font-size: 12px; font-weight: 500; color: var(--muted); }
 

@@ -308,7 +308,7 @@ function syncMusicLabel() {
 function toggleMusic(open = document.getElementById("music").hidden) {
   const box = document.getElementById("music");
   if (open && !box.querySelector("iframe")) {
-    box.innerHTML = `<iframe title="SoundCloud player" allow="autoplay" src="${SOUNDCLOUD}"></iframe>`;
+    box.innerHTML = `<iframe title="SoundCloud player" allow="autoplay" referrerpolicy="strict-origin-when-cross-origin" src="${SOUNDCLOUD}"></iframe>`;
   }
   box.hidden = !open;
   document.getElementById("music-btn").setAttribute("aria-expanded", String(open));

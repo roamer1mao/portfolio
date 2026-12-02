@@ -9,8 +9,14 @@ function save(key, val) {
   try { localStorage.setItem(key, JSON.stringify(val)) } catch {}
 }
 
-let cfg = { focus: 25, short: 5, long: 15, ...load('pomo.cfg', {}) }
-let log = load('pomo.log', [])
+// 保存データは同じサイトの別ページからも書き換えられる。型を確かめてから使う
+const num = (v, d) => (Number.isFinite(+v) && +v > 0 ? +v : d)
+const savedCfg = load('pomo.cfg', {})
+const savedLog = load('pomo.log', [])
+let cfg = { focus: num(savedCfg.focus, 25), short: num(savedCfg.short, 5), long: num(savedCfg.long, 15) }
+let log = (Array.isArray(savedLog) ? savedLog : [])
+  .filter(e => e && Number.isFinite(+e.t) && Number.isFinite(+e.min))
+  .map(e => ({ t: +e.t, min: +e.min, task: String(e.task ?? '') }))
 let mode = 'focus'
 let left = 0
 let endAt = 0
@@ -113,7 +119,9 @@ function day(t) {
 function stats() {
   const today = log.filter(e => day(e.t) === day(Date.now()))
   const sum = today.reduce((a, e) => a + e.min, 0)
-  $('today').innerHTML = `今日 <b>${sum}</b> 分 ・ ${today.length} セッション`
+  const b = document.createElement('b')
+  b.textContent = sum
+  $('today').replaceChildren('今日 ', b, ` 分 ・ ${today.length} セッション`)
 
   const days = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - (6 - i) * 86400000))
   const totals = days.map(d => log.filter(e => day(e.t) === day(d)).reduce((a, e) => a + e.min, 0))
@@ -163,15 +171,15 @@ for (const m of ['focus', 'short', 'long']) {
 }
 
 // 動いている途中で再読込しても、続きから
-const back = run && NAMES[run.mode] ? run : null
-done = back?.done || 0
+const back = Object.hasOwn(NAMES, run?.mode) ? run : null
+done = +back?.done || 0
 $('task').value = back?.task || ''
 setMode(back?.mode || 'focus')
 if (back?.on && back.endAt > Date.now()) {
   left = back.endAt - Date.now()
   start()
 } else if (back && back.left > 0 && back.left < mins(mode)) {
-  left = back.left
+  left = +back.left
   render()
 }
 stats()
