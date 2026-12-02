@@ -21,19 +21,21 @@ Vite、Vanilla JavaScript、CSSで作られた1ページのポートフォリオ
 ├── src/code.js         # ヒーローより下のコード背景（canvas）
 ├── src/style.css       # スタイル
 ├── vite.config.js      # ベースパス（BASE 環境変数）
-├── .github/workflows/  # GitHub Pages へのデプロイ
-├── package.json        # 開発・ビルドコマンド
-└── bun.lock            # Bunの依存関係ロック
+├── .github/            # GitHub Pages へのデプロイ（workflows/）と Dependabot の設定
+├── package.json        # 開発・ビルドコマンド、Bun のバージョン
+├── bun.lock            # Bunの依存関係ロック
+└── LICENSE             # All rights reserved
 ```
 
 ## セットアップ
 
+[Bun](https://bun.sh)（`package.json` の `packageManager` と、デプロイは 1.4.5）が必要です。
+
 ```bash
-bun install
+bun install --frozen-lockfile
 ```
 
-Node.js/npmを使う場合は `npm install` でもセットアップできます。ロックファイルを
-不用意に混在させないため、通常は既存の `bun.lock` に合わせてBunを使います。
+npm や pnpm は使いません（`bun.lock` だけを管理しています）。
 
 ## ローカル開発
 
@@ -60,6 +62,7 @@ bun run preview
 2. `src/main.js` の `CONFIG.projects` にカードを足す。リンクは `demo: \`${import.meta.env.BASE_URL}<名前>/\``。
    - `claude: "created"` か `"implemented"` で「Claude Code」のクレジットのバッジが付く。
    - `tool: true` を付けると、リンクの文言が「プレイ / Play」ではなく「開く / Open」になる。
+   - `code` には、リポジトリのフォルダのURL（`https://github.com/roamer1mao/portfolio/tree/main/public/<名前>`）を書く。`"#"` なら、リンクは出ない。
 3. `BASE=/portfolio/ bun run build` で、サブパスでも相対パスが壊れないことを確認する。
 
 ## 公開のしくみ
@@ -68,7 +71,7 @@ bun run preview
 
 - 公開URLは `https://roamer1mao.github.io/portfolio/`。リポジトリ名を変えると、URLも変わります。
 - `index.html` の `og:image`・`og:url`・`canonical` はURLを直接書いているので、URLが変わったら直します。
-- フォークして使うときは、Settings → Pages → Source を **GitHub Actions** にします（リポジトリ名が `<ユーザー名>.github.io` なら `/` 直下に公開されます）。
+- リポジトリを作り直したときは、Settings → Pages → Source を **GitHub Actions** にします（リポジトリ名が `<ユーザー名>.github.io` なら `/` 直下に公開されます）。
 
 ## ライセンス
 
