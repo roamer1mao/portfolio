@@ -7,14 +7,12 @@ import { createCode } from "./code.js";
    ========================================================= */
 const CONFIG = {
   profile: {
-    name: "Yu Kamisawa",
     age: 16,
-    role: "Engineer",
-    stack: ["WindowsAPI", "Kotlin", "Python"],
-    location: "Saitama, JP",
-    status: "Independent developer",
-    focus: "OS / tools / agents",
+    role: { ja: "エンジニア", en: "Engineer" },
+    location: { ja: "埼玉", en: "Saitama, JP" },
   },
+
+  email: "roamer1mao@gmail.com",
 
   skills: [
     { category: "Languages", items: ["C", "C++", "C#", "Python", "Kotlin", "PHP", "SQL", "Shell script"] },
@@ -88,17 +86,19 @@ const CONFIG = {
     },
     {
       title: "自作データサーバー",
+      titleEn: "Self-built data server",
       description: "必要なデータを自分で管理するために設計・制作したデータサーバー。",
       descriptionEn: "A self-built data server designed to manage the data I need myself.",
-      tags: ["php", "SQL", "Linux"],
+      tags: ["PHP", "SQL", "Linux"],
       demo: "#",
       code: "#",
     },
     {
       title: "自作栄養管理エージェント",
+      titleEn: "Nutrition management agent",
       description: "日々の栄養管理を支援するために設計・制作した自作エージェント。",
       descriptionEn: "A custom agent designed and built to support day-to-day nutrition management.",
-      tags: ["Python", "C/C++", "MCPServer" ],
+      tags: ["Python", "C/C++", "MCP Server"],
       demo: "#",
       code: "#",
     },
@@ -115,12 +115,11 @@ const CONFIG = {
       url: "https://x.com/Roamer1mao",
       icon: `<path d="M18.24 3H21l-6.55 7.49L22.2 21h-6.28l-4.92-6.44L5.32 21H2.55l7.02-8.02L2 3h6.44l4.45 5.9L18.24 3Zm-1.1 16.17h1.55L7.02 4.74H5.35l11.79 14.43Z"/>`,
     },
-      {
+    {
       name: "YouTube",
       url: "https://www.youtube.com/@Roamer1mao",
       icon: `<path d="M21.8 8.2a2.8 2.8 0 0 0-1.96-1.98C18.08 6 12 6 12 6s-6.08 0-7.84.22A2.8 2.8 0 0 0 2.2 8.2 29 29 0 0 0 2 12a29 29 0 0 0 .2 3.8 2.8 2.8 0 0 0 1.96 1.98C5.92 18 12 18 12 18s6.08 0 7.84-.22A2.8 2.8 0 0 0 21.8 15.8 29 29 0 0 0 22 12a29 29 0 0 0-.2-3.8ZM10 14.5v-5l5 2.5-5 2.5Z"/>`,
     },
-    
   ],
 };
 
@@ -133,7 +132,9 @@ const TRANSLATIONS = {
     "facts.age": "年齢", "facts.location": "拠点", "facts.role": "役割", "facts.core": "中心言語",
     "sections.skills": "使用技術", "sections.projects": "つくったもの",
     "contact.title": "新しいプロジェクトの話、<br>お気軽にどうぞ。", "contact.description": "お仕事のご相談や雑談まで、メールまたは各SNSからお気軽にご連絡ください。",
-    "project.demo": "プレイ", "project.open": "開く","project.code": "Code", "project.claude.created": "制作：Claude Code", "project.claude.implemented": "実装：Claude Code", "footer.top": "トップへ戻る", "language.label": "EN"
+    "project.demo": "プレイ", "project.open": "開く","project.code": "Code", "project.claude.created": "制作：Claude Code", "project.claude.implemented": "実装：Claude Code", "footer.top": "トップへ戻る", "language.label": "EN",
+    "meta.title": "Yu Kamisawa | 開発者", "meta.description": "Yu Kamisawa のポートフォリオ。自分が欲しいものは自分で作る開発者です。",
+    "nav.top": "ページの先頭へ", "language.aria": "言語を切り替える（英語）", "music.open": "音楽プレイヤーを開く", "music.close": "音楽プレイヤーを閉じる", "music.region": "音楽プレイヤー", "project.private": "非公開"
   },
   en: {
     "nav.about": "About", "nav.skills": "Skills", "nav.projects": "Projects", "nav.contact": "Contact",
@@ -143,7 +144,9 @@ const TRANSLATIONS = {
     "facts.age": "Age", "facts.location": "Based in", "facts.role": "Role", "facts.core": "Core language",
     "sections.skills": "Skills", "sections.projects": "Selected work",
     "contact.title": "Have a project in mind?<br>Let's talk.", "contact.description": "For work inquiries or just a conversation, feel free to reach out by email or social media.",
-    "project.demo": "Play", "project.open": "Open","project.code": "Code", "project.claude.created": "Created by Claude Code", "project.claude.implemented": "Implemented by Claude Code", "footer.top": "Back to top", "language.label": "JA"
+    "project.demo": "Play", "project.open": "Open","project.code": "Code", "project.claude.created": "Created by Claude Code", "project.claude.implemented": "Implemented by Claude Code", "footer.top": "Back to top", "language.label": "JA",
+    "meta.title": "Yu Kamisawa | Developer", "meta.description": "Yu Kamisawa - A developer who builds what they need.",
+    "nav.top": "Back to top of page", "language.aria": "Switch language (Japanese)", "music.open": "Open music player", "music.close": "Close music player", "music.region": "Music player", "project.private": "Private"
   }
 };
 
@@ -159,14 +162,22 @@ function applyLanguage(next) {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.innerHTML = t(el.dataset.i18n);
   });
-  document.getElementById("language-btn").textContent = t("language.label");
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.dataset.i18nAria));
+  });
+  document.title = t("meta.title");
+  document.querySelector('meta[name="description"]').content = t("meta.description");
+  const btn = document.getElementById("language-btn");
+  btn.textContent = t("language.label");
+  btn.lang = lang === "ja" ? "en" : "ja";
+  syncMusicLabel();
   renderFacts(CONFIG.profile);
   renderProjects(CONFIG.projects);
 }
 
 function renderFacts({ age, location, role }) {
   document.getElementById("facts").innerHTML = [
-    [t("facts.age"), age], [t("facts.location"), location], [t("facts.role"), role], [t("facts.core"), "C/C++"],
+    [t("facts.age"), age], [t("facts.location"), location[lang]], [t("facts.role"), role[lang]], [t("facts.core"), "C/C++"],
   ]
     .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)
     .join("");
@@ -191,11 +202,11 @@ function renderProjects(projects) {
         .join("");
       return `
       <article class="project">
-        <h3>${p.title}</h3>
+        <h3>${lang === "en" && p.titleEn ? p.titleEn : p.title}</h3>
         ${p.claude ? `<span class="badge">${t(`project.claude.${p.claude}`)}</span>` : ""}
         <p>${lang === "en" ? p.descriptionEn : p.description}</p>
         <ul class="tags">${p.tags.map((tag) => `<li>${tag}</li>`).join("")}</ul>
-        ${links ? `<div class="project-links">${links}</div>` : ""}
+        <div class="project-links">${links || `<span class="private">${t("project.private")}</span>`}</div>
       </article>`;
     })
     .join("");
@@ -289,18 +300,27 @@ function setupScroll() {
   });
 }
 
-function toggleMusic() {
+function syncMusicLabel() {
+  const open = !document.getElementById("music").hidden;
+  document.getElementById("music-btn").setAttribute("aria-label", t(open ? "music.close" : "music.open"));
+}
+
+function toggleMusic(open = document.getElementById("music").hidden) {
   const box = document.getElementById("music");
-  const btn = document.getElementById("music-btn");
-  if (!box.querySelector("iframe")) {
+  if (open && !box.querySelector("iframe")) {
     box.innerHTML = `<iframe title="SoundCloud player" allow="autoplay" src="${SOUNDCLOUD}"></iframe>`;
   }
-  box.hidden = !box.hidden;
-  btn.setAttribute("aria-expanded", String(!box.hidden));
+  box.hidden = !open;
+  document.getElementById("music-btn").setAttribute("aria-expanded", String(open));
+  syncMusicLabel();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("year").textContent = new Date().getFullYear();
+
+  const mail = document.getElementById("email");
+  mail.href = `mailto:${CONFIG.email}`;
+  mail.textContent = CONFIG.email;
 
   renderSkills(CONFIG.skills);
   renderSocials(CONFIG.socials);
@@ -319,6 +339,22 @@ document.addEventListener("DOMContentLoaded", () => {
     else setTimeout(load, 300);
   }
 
-  document.getElementById("language-btn").addEventListener("click", () => applyLanguage(lang === "ja" ? "en" : "ja"));
-  document.getElementById("music-btn").addEventListener("click", toggleMusic);
+  document.getElementById("language-btn").addEventListener("click", () => {
+    applyLanguage(lang === "ja" ? "en" : "ja");
+    const url = new URL(location.href);
+    url.searchParams.set("lang", lang);
+    history.replaceState(null, "", url);
+  });
+
+  const musicBox = document.getElementById("music");
+  const musicBtn = document.getElementById("music-btn");
+  musicBtn.addEventListener("click", () => toggleMusic());
+  addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || musicBox.hidden) return;
+    toggleMusic(false);
+    musicBtn.focus();
+  });
+  addEventListener("pointerdown", (e) => {
+    if (!musicBox.hidden && !e.target.closest("#music, #music-btn")) toggleMusic(false);
+  });
 });
