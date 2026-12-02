@@ -69,3 +69,7 @@ bun run preview
 - 公開URLは `https://roamer1mao.github.io/portfolio/`。リポジトリ名を変えると、URLも変わります。
 - `index.html` の `og:image`・`og:url`・`canonical` はURLを直接書いているので、URLが変わったら直します。
 - フォークして使うときは、Settings → Pages → Source を **GitHub Actions** にします（リポジトリ名が `<ユーザー名>.github.io` なら `/` 直下に公開されます）。
+
+## ライセンス
+
+見るために公開しているリポジトリで、コピー・改変・再配布の許可は出していません（`LICENSE` の All rights reserved）。使いたいときは、事前に連絡してください。
