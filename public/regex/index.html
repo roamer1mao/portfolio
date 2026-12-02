@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <title>Regex Tester</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div>
+        <p class="eyebrow">REGEX</p>
+        <h1>Regex Tester</h1>
+      </div>
+      <a class="back" href="../">← portfolio</a>
+    </header>
+
+    <section class="card">
+      <h2>パターン</h2>
+      <div class="pat">
+        <span class="slash">/</span>
+        <input id="pat" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="正規表現のパターン">
+        <span class="slash">/</span>
+        <div id="flags" class="flags" aria-label="フラグ">
+          <button type="button" data-f="g" title="g: 全部探す">g</button>
+          <button type="button" data-f="i" title="i: 大文字小文字を区別しない">i</button>
+          <button type="button" data-f="m" title="m: ^ と $ を行ごとに">m</button>
+          <button type="button" data-f="s" title="s: . が改行にも一致">s</button>
+          <button type="button" data-f="u" title="u: Unicode として扱う">u</button>
+          <button type="button" data-f="y" title="y: 位置を固定して探す">y</button>
+        </div>
+      </div>
+      <p id="err" class="err" role="alert"></p>
+      <div id="presets" class="presets" aria-label="よく使うパターン"></div>
+    </section>
+
+    <section class="card">
+      <h2>テキスト</h2>
+      <textarea id="txt" rows="6" spellcheck="false" aria-label="試すテキスト"></textarea>
+    </section>
+
+    <section class="card">
+      <h2>結果 <span id="count" class="count" aria-live="polite"></span></h2>
+      <div id="view" class="view"></div>
+      <ol id="list" class="list"></ol>
+    </section>
+
+    <section class="card">
+      <h2>置換</h2>
+      <input id="rep" class="rep" type="text" spellcheck="false" autocomplete="off" placeholder="置換後の文字列（$1、$&lt;名前&gt; が使える）" aria-label="置換後の文字列">
+      <pre id="out" class="out"></pre>
+    </section>
+
+    <details class="card help">
+      <summary>早見表</summary>
+      <dl>
+        <dt>.</dt><dd>任意の 1 文字</dd>
+        <dt>\d \w \s</dt><dd>数字 / 英数字と _ / 空白</dd>
+        <dt>[abc] [^abc]</dt><dd>いずれか / それ以外</dd>
+        <dt>a|b</dt><dd>a または b</dd>
+        <dt>^ $ \b</dt><dd>先頭 / 末尾 / 単語の境目</dd>
+        <dt>* + ? {n,m}</dt><dd>繰り返し（後ろに ? で最短一致）</dd>
+        <dt>(…)</dt><dd>キャプチャ。$1、\1 で参照</dd>
+        <dt>(?&lt;名前&gt;…)</dt><dd>名前つきキャプチャ。$&lt;名前&gt;、\k&lt;名前&gt;</dd>
+        <dt>(?:…)</dt><dd>キャプチャしないグループ</dd>
+        <dt>(?=…) (?!…)</dt><dd>先読み（あとに続く / 続かない）</dd>
+        <dt>(?&lt;=…) (?&lt;!…)</dt><dd>後読み（直前にある / ない）</dd>
+      </dl>
+    </details>
+
+    <div class="btns">
+      <button id="share" type="button">共有リンクをコピー</button>
+      <button id="reset" type="button">リセット</button>
+    </div>
+
+    <p class="foot">入力はこのブラウザの中だけで処理されます。</p>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

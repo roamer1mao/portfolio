@@ -52,6 +52,16 @@ const CONFIG = {
       claude: "created",
     },
     {
+      title: "Regex Tester",
+      description: "正規表現を入力すると、一致を色分けして、キャプチャグループや置換の結果まで確認できるテスター。暴走するパターンは 1.5 秒で止める。",
+      descriptionEn: "A regex tester that highlights matches, lists capture groups and previews replacements. Runaway patterns are stopped after 1.5 s.",
+      tags: ["JavaScript", "RegExp"],
+      demo: `${import.meta.env.BASE_URL}regex/`,
+      code: "#",
+      tool: true,
+      claude: "created",
+    },
+    {
       title: "Cat Grid",
       description: "各行・各列・各色のブロックに猫を1匹ずつ置く論理パズル。盤面は毎回自動で生成される。",
       descriptionEn: "A logic puzzle: place one cat in every row, column and color block. Every board is generated fresh.",

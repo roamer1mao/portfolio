@@ -11,6 +11,7 @@ Vite、Vanilla JavaScript、CSSで作られた1ページのポートフォリオ
 │   ├── dodge/          # 弾幕を避けるゲーム
 │   ├── tetris/         # テトリス
 │   ├── pomodoro/       # ポモドーロタイマーと学習ログ
+│   ├── regex/          # 正規表現テスター
 │   └── catgrid/        # 猫の論理パズル
 ├── src/main.js         # 表示内容と画面の挙動
 ├── src/scene.js        # ヒーローの3Dシーン（three.js、遅延読み込み）
