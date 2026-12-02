@@ -28,6 +28,27 @@ const overlayTitle = document.getElementById('overlayTitle');
 const overlayLabel = document.getElementById('overlayLabel');
 const startButton = document.getElementById('startButton');
 const pauseButton = document.getElementById('pauseButton');
+const bestEl = document.getElementById('best');
+const live = document.getElementById('live');
+
+const W = COLS * BLOCK;
+const H = ROWS * BLOCK;
+const NEXT = 120;
+// retina でぼやけないように、描画用のバッファだけ大きくする
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+boardCanvas.width = W * DPR;
+boardCanvas.height = H * DPR;
+boardCtx.scale(DPR, DPR);
+nextCanvas.width = NEXT * DPR;
+nextCanvas.height = NEXT * DPR;
+nextCtx.scale(DPR, DPR);
+
+function loadBest() {
+  try { return Number(localStorage.getItem('tetris.best')) || 0; } catch { return 0; }
+}
+function saveBest(value) {
+  try { localStorage.setItem('tetris.best', value); } catch {}
+}
 
 let grid;
 let current;
@@ -41,6 +62,7 @@ let gameOver = false;
 let lastTime = 0;
 let dropCounter = 0;
 let animationId;
+let best = loadBest();
 
 function emptyGrid() {
   return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
@@ -68,6 +90,7 @@ function resetGame() {
   drawNext();
   overlay.classList.remove('visible');
   pauseButton.textContent = 'Ⅱ';
+  pauseButton.setAttribute('aria-label', 'Pause game');
   cancelAnimationFrame(animationId);
   animationId = requestAnimationFrame(update);
 }
@@ -174,6 +197,8 @@ function togglePause() {
   if (!running || gameOver) return;
   paused = !paused;
   pauseButton.textContent = paused ? '▶' : 'Ⅱ';
+  pauseButton.setAttribute('aria-label', paused ? 'Resume game' : 'Pause game');
+  live.textContent = paused ? 'ポーズ' : '再開';
   if (paused) {
     overlayLabel.textContent = 'GAME PAUSED';
     overlayTitle.textContent = 'ポーズ';
@@ -188,16 +213,24 @@ function togglePause() {
 function endGame() {
   gameOver = true;
   running = false;
-  overlayLabel.textContent = 'GAME OVER';
+  const record = score > best;
+  if (record) {
+    best = score;
+    saveBest(best);
+  }
+  overlayLabel.textContent = record ? 'NEW BEST' : 'GAME OVER';
   overlayTitle.textContent = String(score).padStart(6, '0');
   startButton.textContent = 'もう一度';
   overlay.classList.add('visible');
+  updateStats();
+  live.textContent = `ゲームオーバー。スコア ${score}${record ? '、ベスト更新' : ''}`;
 }
 
 function updateStats() {
   scoreEl.textContent = String(score).padStart(6, '0');
   linesEl.textContent = String(lines);
   levelEl.textContent = String(level).padStart(2, '0');
+  bestEl.textContent = String(best).padStart(6, '0');
 }
 
 function drawBlock(ctx, x, y, size, type) {
@@ -216,9 +249,9 @@ function drawBlock(ctx, x, y, size, type) {
 }
 
 function draw() {
-  boardCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
+  boardCtx.clearRect(0, 0, W, H);
   boardCtx.fillStyle = '#05000a';
-  boardCtx.fillRect(0, 0, boardCanvas.width, boardCanvas.height);
+  boardCtx.fillRect(0, 0, W, H);
 
   boardCtx.strokeStyle = 'rgba(225,0,255,0.1)';
   boardCtx.lineWidth = 1;
@@ -241,13 +274,13 @@ function draw() {
 }
 
 function drawNext() {
-  nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+  nextCtx.clearRect(0, 0, NEXT, NEXT);
   if (!next) return;
   const size = 22;
   const shapeWidth = next.shape[0].length * size;
   const shapeHeight = next.shape.length * size;
-  const startX = (nextCanvas.width - shapeWidth) / 2;
-  const startY = (nextCanvas.height - shapeHeight) / 2;
+  const startX = (NEXT - shapeWidth) / 2;
+  const startY = (NEXT - shapeHeight) / 2;
   next.shape.forEach((row, y) => row.forEach((value, x) => {
     if (value) drawBlock(nextCtx, startX + x * size, startY + y * size, size, next.type);
   }));
@@ -278,19 +311,34 @@ document.addEventListener('keydown', event => {
   else if (event.key === 'ArrowRight') move(1);
   else if (event.key === 'ArrowDown') softDrop();
   else if (event.key === 'ArrowUp') rotate();
-  else if (event.key === ' ') hardDrop();
+  else if (event.key === ' ') { if (!event.repeat) hardDrop(); }
   else if (event.key === 'p' || event.key === 'P') togglePause();
 });
 
+const ACTIONS = { left: () => move(-1), right: () => move(1), down: softDrop, rotate, drop: hardDrop };
+let repeatTimer;
+function stopRepeat() {
+  clearTimeout(repeatTimer);
+  clearInterval(repeatTimer);
+}
+
+// 左・右・下は押しっぱなしで連打する
 document.querySelectorAll('[data-action]').forEach(button => {
+  const action = button.dataset.action;
   button.addEventListener('pointerdown', event => {
     event.preventDefault();
-    const action = button.dataset.action;
-    if (action === 'left') move(-1);
-    if (action === 'right') move(1);
-    if (action === 'down') softDrop();
-    if (action === 'rotate') rotate();
+    ACTIONS[action]();
+    if (action === 'rotate' || action === 'drop') return;
+    stopRepeat();
+    repeatTimer = setTimeout(() => { repeatTimer = setInterval(ACTIONS[action], 70); }, 180);
   });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(type => button.addEventListener(type, stopRepeat));
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) return;
+  stopRepeat();
+  if (running && !paused && !gameOver) togglePause();
 });
 
 function resizeCanvas() {
@@ -307,6 +355,7 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 
 // Initial state
+updateStats();
 grid = emptyGrid();
 current = null;
 next = randomPiece();

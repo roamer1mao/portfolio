@@ -188,9 +188,20 @@ function fair(n) {
 }
 
 const SIZES = [6, 7, 8, 9]
+const NAMES = ['空', '×', '猫', '間違い']
 let n, reg, sol, plan, hue, board, cells, hearts, hints, state, t0, tid
 let best = {}
 try { best = JSON.parse(localStorage.catgridBest) || {} } catch {}
+
+// 画面には出さず、結果やヒントを読み上げに回す
+const speak = s => { $('live').textContent = s }
+
+let hiddenAt = 0
+// タブが隠れている間は、タイマーを止める
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now()
+  else if (hiddenAt && t0 && state === 'play') t0 += Date.now() - hiddenAt
+})
 
 const fmt = ms => {
   const s = Math.floor(ms / 1000)
@@ -209,6 +220,7 @@ function cat(cls) {
 function paint(r, c) {
   const el = cells[r][c], v = board[r][c]
   el.className = 'cell' + (v === 3 ? ' bad' : '')
+  el.setAttribute('aria-label', `${r + 1}行${c + 1}列 ブロック${reg[r][c] + 1} ${NAMES[v]}`)
   el.replaceChildren()
   if (v === 1 || v === 3) el.textContent = '×'
   if (v === 2) el.append(cat(''))
@@ -216,6 +228,7 @@ function paint(r, c) {
 
 function hud() {
   $('hearts').textContent = '♥'.repeat(hearts) + '♡'.repeat(3 - hearts)
+  $('hearts').setAttribute('aria-label', `残りのハート ${hearts}`)
   $('best').textContent = best[n] ? 'BEST ' + fmt(best[n]) : ''
   $('hint').textContent = hints ? `ヒント (${hints})` : 'ヒント'
   $('hint').disabled = state !== 'play'
@@ -229,7 +242,6 @@ function draw() {
     b.type = 'button'
     b.dataset.r = r
     b.dataset.c = c
-    b.setAttribute('aria-label', `${r + 1}行${c + 1}列`)
     b.style.background = `hsl(${hue[v]} 55% 26%)`
     b.style.borderWidth = DIRS.map(([dr, dc]) => (reg[r + dr]?.[c + dc] === v ? 1 : 4) + 'px').join(' ')
     return b
@@ -286,6 +298,7 @@ function end(won) {
   $('over-sub').textContent = won ? sub : 'ハートがなくなった。薄い猫が答え。'
   $('over').hidden = false
   hud()
+  speak(`${$('over-title').textContent}。${$('over-sub').textContent}`)
 }
 
 function run() {
@@ -315,6 +328,7 @@ function hint() {
   const say = parts => parts.map(p => (typeof p === 'string' ? p : swatch(p.g)))
   $('note').replaceChildren(...why.flatMap((w, i) => [...(i ? ['。 '] : []), ...say(w)]), ` → ${r + 1}行${c + 1}列に猫を置いた`)
   $('note').hidden = false
+  speak($('note').textContent)
   hud()
   if (solved()) end(true)
 }
@@ -330,6 +344,7 @@ function tap(r, c) {
   else {
     board[r][c] = 3
     hearts--
+    speak(`違う。ハートが減って、残り${hearts}`)
   }
   paint(r, c)
   hud()

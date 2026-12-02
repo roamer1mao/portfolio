@@ -30,7 +30,7 @@ body {
 .eyebrow { margin: 0 0 4px; color: #d58bff; font-size: 11px; letter-spacing: 3px; font-weight: 700; }
 h1 { margin: 0; font-size: clamp(30px, 8vw, 40px); line-height: 0.95; letter-spacing: -0.03em; font-weight: 800; }
 h2 { margin: 0 0 14px; font-size: 12px; letter-spacing: 2px; color: var(--muted); font-weight: 700; }
-.back { color: var(--muted); font-size: 13px; text-decoration: none; }
+.back { padding: 12px 4px; color: var(--muted); font-size: 13px; text-decoration: none; }
 .back:hover { color: var(--text); }
 
 .card { border: 1px solid var(--line); background: var(--card); border-radius: 20px; padding: 20px; margin-bottom: 12px; }
@@ -44,8 +44,8 @@ h2 { margin: 0 0 14px; font-size: 12px; letter-spacing: 2px; color: var(--muted)
 .arc { fill: none; stroke: url(#g); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 565.49; filter: drop-shadow(0 0 8px rgba(225, 0, 255, 0.5)); }
 .time { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(44px, 14vw, 60px); font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 
-.task { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.03); color: var(--text); font: inherit; font-size: 14px; text-align: center; }
-.task::placeholder { color: #71717a; }
+.task { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.03); color: var(--text); font: inherit; font-size: 16px; text-align: center; }
+.task::placeholder { color: #8f8f99; }
 
 .btns { display: flex; gap: 8px; margin-top: 16px; }
 .btns button { flex: 1; padding-inline: 8px; white-space: nowrap; }
@@ -59,7 +59,7 @@ button.link:hover { color: var(--text); }
 
 .cfg { display: flex; gap: 10px; }
 .cfg label { flex: 1; color: var(--muted); font-size: 12px; }
-.cfg input { display: block; width: 100%; margin-top: 6px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.03); color: var(--text); font: inherit; font-size: 15px; font-variant-numeric: tabular-nums; }
+.cfg input { display: block; width: 100%; margin-top: 6px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255, 255, 255, 0.03); color: var(--text); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; }
 
 .today { margin: 0 0 16px; font-size: 15px; }
 .today b { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
@@ -74,4 +74,5 @@ button.link:hover { color: var(--text); }
 .recent span:first-child { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .recent span:last-child { flex: none; font-variant-numeric: tabular-nums; }
 
-.foot { margin: 8px 0 0; text-align: center; color: #71717a; font-size: 11px; }
+.foot { margin: 8px 0 0; text-align: center; color: #8f8f99; font-size: 11px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

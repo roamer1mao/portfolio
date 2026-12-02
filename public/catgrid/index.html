@@ -24,7 +24,7 @@
     <section class="card">
       <div id="sizes" class="sizes" role="group" aria-label="盤面の大きさ"></div>
       <div class="bar">
-        <span id="hearts" class="hearts" aria-label="残りのハート"></span>
+        <span id="hearts" class="hearts" role="img" aria-label="残りのハート"></span>
         <output id="time" class="time">0:00</output>
         <span id="best" class="best"></span>
       </div>
@@ -40,6 +40,7 @@
         <button id="hint" type="button">ヒント</button>
       </div>
       <p id="note" class="note" hidden></p>
+      <p id="live" class="sr" role="status" aria-live="polite"></p>
     </section>
 
     <section class="card rules">

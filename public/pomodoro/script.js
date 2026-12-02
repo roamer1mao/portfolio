@@ -16,6 +16,13 @@ let left = 0
 let endAt = 0
 let timer = null
 let done = 0
+let ac
+
+const audio = () => (ac ??= new AudioContext())
+const run = load('pomo.run', null)
+function saveRun() {
+  save('pomo.run', { mode, left, endAt, on: !!timer, done, task: $('task').value })
+}
 
 const mins = m => cfg[m] * 60000
 
@@ -38,6 +45,7 @@ function setMode(m) {
   mode = m
   left = mins(m)
   render()
+  saveRun()
 }
 
 function tick() {
@@ -49,7 +57,9 @@ function tick() {
 function start() {
   endAt = Date.now() + left
   timer = setInterval(tick, 250)
+  try { audio().resume() } catch {} // 終了音は、ボタンを押したときに鳴らせる状態にしておく
   render()
+  saveRun()
 }
 
 function pause() {
@@ -57,10 +67,12 @@ function pause() {
   clearInterval(timer)
   timer = null
   render()
+  saveRun()
 }
 
 function beep() {
-  const a = new AudioContext()
+  const a = audio()
+  a.resume()
   for (let i = 0; i < 3; i++) {
     const o = a.createOscillator(), g = a.createGain()
     o.frequency.value = 880
@@ -80,6 +92,7 @@ function next() {
 }
 
 function finish() {
+  const was = mode
   if (mode === 'focus') {
     done++
     log.push({ t: Date.now(), min: cfg.focus, task: $('task').value.trim() })
@@ -87,7 +100,9 @@ function finish() {
     stats()
   }
   try { beep() } catch {}
+  navigator.vibrate?.([200, 100, 200])
   setMode(next())
+  $('live').textContent = `${NAMES[was]}が終わりました。次は${NAMES[mode]}です。`
 }
 
 function day(t) {
@@ -103,6 +118,7 @@ function stats() {
   const days = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - (6 - i) * 86400000))
   const totals = days.map(d => log.filter(e => day(e.t) === day(d)).reduce((a, e) => a + e.min, 0))
   const max = Math.max(...totals, 1)
+  $('week').setAttribute('aria-label', '直近7日の集中時間: ' + days.map((d, i) => `${'日月火水木金土'[d.getDay()]} ${totals[i]}分`).join('、'))
   $('week').replaceChildren(...days.map((d, i) => {
     const el = document.createElement('div')
     el.className = 'day' + (totals[i] ? '' : ' zero')
@@ -126,10 +142,8 @@ function stats() {
 
 $('main').addEventListener('click', () => (timer ? pause() : start()))
 $('reset').addEventListener('click', () => setMode(mode))
-$('skip').addEventListener('click', () => {
-  if (mode === 'focus') done++
-  setMode(next())
-})
+$('skip').addEventListener('click', () => setMode(mode === 'focus' ? 'short' : 'focus'))
+$('task').addEventListener('input', saveRun)
 $('clear').addEventListener('click', () => {
   if (!log.length || !confirm('記録をすべて消しますか？')) return
   log = []
@@ -148,5 +162,16 @@ for (const m of ['focus', 'short', 'long']) {
   })
 }
 
-setMode('focus')
+// 動いている途中で再読込しても、続きから
+const back = run && NAMES[run.mode] ? run : null
+done = back?.done || 0
+$('task').value = back?.task || ''
+setMode(back?.mode || 'focus')
+if (back?.on && back.endAt > Date.now()) {
+  left = back.endAt - Date.now()
+  start()
+} else if (back && back.left > 0 && back.left < mins(mode)) {
+  left = back.left
+  render()
+}
 stats()

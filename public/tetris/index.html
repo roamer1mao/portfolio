@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#000000">
-  <link rel="icon" type="image/png" href="site.png">
+  <link rel="icon" type="image/png" href="../logo.png">
   <title>Tetris</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,14 +12,16 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <a class="back" href="../">← portfolio</a>
   <main class="app">
     <header class="title-row">
       <div>
         <p class="eyebrow">ARCADE MODE</p>
         <h1>TETRIS</h1>
       </div>
-      <button class="icon-button" id="pauseButton" type="button" aria-label="Pause game">Ⅱ</button>
+      <div class="tools">
+        <a class="back" href="../">← portfolio</a>
+        <button class="icon-button" id="pauseButton" type="button" aria-label="Pause game">Ⅱ</button>
+      </div>
     </header>
 
     <section class="game-layout">
@@ -36,10 +38,14 @@
           <span class="stat-label">LEVEL</span>
           <strong id="level">01</strong>
         </div>
+        <div class="stat">
+          <span class="stat-label">BEST</span>
+          <strong id="best">000000</strong>
+        </div>
       </aside>
 
       <div class="board-wrap">
-        <canvas id="board" width="300" height="600" aria-label="Tetris board"></canvas>
+        <canvas id="board" width="300" height="600" role="img" aria-label="Tetris board"></canvas>
         <div class="overlay visible" id="overlay">
           <div class="overlay-card">
             <p id="overlayLabel">READY?</p>
@@ -62,8 +68,10 @@
       <button type="button" data-action="rotate" aria-label="Rotate">↻</button>
       <button type="button" data-action="right" aria-label="Move right">→</button>
       <button type="button" data-action="down" aria-label="Soft drop">↓</button>
+      <button type="button" data-action="drop" aria-label="Hard drop">⤓</button>
     </nav>
 
+    <p id="live" class="sr" role="status" aria-live="polite"></p>
     <p class="keyboard-help">← → 移動　↑ 回転　↓ ソフトドロップ　スペース ハードドロップ　P ポーズ</p>
   </main>
   <script src="script.js"></script>

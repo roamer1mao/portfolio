@@ -56,11 +56,12 @@
     <section class="card">
       <h2>記録</h2>
       <p id="today" class="today"></p>
-      <div id="week" class="week" aria-label="直近7日の集中時間"></div>
+      <div id="week" class="week" role="img" aria-label="直近7日の集中時間"></div>
       <ul id="recent" class="recent"></ul>
       <button id="clear" class="link" type="button">記録を消去</button>
     </section>
 
+    <p id="live" class="sr" role="status" aria-live="polite"></p>
     <p class="foot">データはこのブラウザの中だけに保存されます。</p>
   </main>
   <script src="script.js"></script>

@@ -18,6 +18,7 @@
 body {
   margin: 0;
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   color: var(--text);
@@ -68,14 +69,15 @@ h1 { margin: 0; font-size: clamp(32px, 7vw, 48px); line-height: 0.9; letter-spac
 
 .board-wrap { position: relative; width: 300px; height: 600px; border-radius: 12px; overflow: hidden; background: #05000a; border: 1px solid rgba(225, 0, 255, 0.25); box-shadow: 0 0 60px rgba(139, 0, 255, 0.28); }
 canvas { display: block; }
-#board { width: 300px; height: 600px; }
+#board { width: 300px; height: 600px; touch-action: none; }
 
 .side-panel { height: 600px; }
 .next-box { text-align: center; padding-top: 18px; }
 .next-box canvas { width: 120px; height: 120px; margin-top: 5px; }
 
-.overlay { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; pointer-events: none; background: rgba(9, 11, 23, 0.72); backdrop-filter: blur(3px); transition: opacity 160ms ease; }
-.overlay.visible { opacity: 1; pointer-events: auto; }
+/* 隠れている間はボタンにフォーカスできない（Enter でリスタートしてしまうため） */
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; visibility: hidden; pointer-events: none; background: rgba(9, 11, 23, 0.72); backdrop-filter: blur(3px); transition: opacity 160ms ease, visibility 0s 160ms; }
+.overlay.visible { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 .overlay-card { text-align: center; }
 .overlay-card p { margin: 0 0 8px; color: #aeb4d0; letter-spacing: 3px; font-size: 12px; font-weight: 800; }
 .overlay-card h2 { margin: 0 0 22px; font-size: 34px; letter-spacing: 4px; }
@@ -86,6 +88,8 @@ canvas { display: block; }
 .overlay-card button:hover { background: #ececf1; }
 
 .mobile-controls { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.tools { display: flex; align-items: center; gap: 12px; }
 .keyboard-help { text-align: center; margin: 12px 0 0; color: var(--muted); font-size: 11px; }
 
 @media (max-width: 620px) {
@@ -102,8 +106,8 @@ canvas { display: block; }
   .board-wrap, #board { width: min(300px, calc(100vw - 98px)); }
   .board-wrap { height: calc(min(300px, calc(100vw - 98px)) * 2); }
   #board { height: calc(min(300px, calc(100vw - 98px)) * 2); }
-  .mobile-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(300px, calc(100vw - 98px)); margin: 10px 0 0 auto; margin-right: 0; }
-  .mobile-controls button { height: 48px; border-radius: 10px; border: 1px solid var(--panel-line); background: var(--panel); color: var(--text); font-size: 20px; touch-action: manipulation; }
+  .mobile-controls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: min(300px, calc(100vw - 98px)); margin: 10px 0 0 auto; margin-right: 0; }
+  .mobile-controls button { height: 48px; border-radius: 10px; border: 1px solid var(--panel-line); background: var(--panel); color: var(--text); font-size: 20px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .keyboard-help { display: none; }
 }
 
@@ -111,9 +115,9 @@ canvas { display: block; }
   .app { transform: scale(0.78); transform-origin: center top; }
 }
 
-.back { position: fixed; top: 12px; right: 16px; color: var(--muted); font-size: 13px; text-decoration: none; }
+.back { padding: 12px 4px; color: var(--muted); font-size: 13px; text-decoration: none; }
 .back:hover { color: var(--text); }
 
-@media (max-width: 620px) {
-  .back { top: auto; bottom: 14px; right: 50%; transform: translateX(50%); }
+@media (prefers-reduced-motion: reduce) {
+  .overlay { transition: none; }
 }

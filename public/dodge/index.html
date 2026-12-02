@@ -3,19 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>dodge</title>
-<link rel="icon" type="image/png" href="img/icon.png">
+<title>DODGE</title>
+<meta name="theme-color" content="#0b0d14">
+<link rel="icon" type="image/png" href="../logo.png">
 <style>
-  html, body { margin: 0; height: 100%; background: #0b0d14; overflow: hidden; }
-  canvas { display: block; width: 100vw; height: 100vh; cursor: none; touch-action: none; }
-  #back { position: fixed; top: 12px; right: 16px; color: #9aa3b8; font: 600 13px ui-monospace, Menlo, monospace; text-decoration: none; }
-  #back:hover { color: #e8ecf4; }
+  html, body { margin: 0; height: 100%; background: #0b0d14; overflow: hidden; overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  canvas { display: block; width: 100vw; height: 100vh; height: 100dvh; cursor: none; touch-action: none; }
+  #bar { position: fixed; top: 6px; right: 8px; display: flex; align-items: center; }
+  #bar button, #back { min-width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0 10px; border: 0; border-radius: 22px; background: transparent; color: #9aa3b8; font: 600 15px ui-monospace, Menlo, monospace; text-decoration: none; cursor: pointer; }
+  #bar button:hover, #back:hover { color: #e8ecf4; }
+  #bar button[aria-pressed="true"] { color: #5c6478; text-decoration: line-through; }
+  #bar :focus-visible { outline: 2px solid #5ef2c2; outline-offset: -2px; }
+  #back { font-size: 13px; }
   #sc { position: fixed; right: 12px; bottom: 12px; width: 300px; height: 120px; border: 0; opacity: 0.5; pointer-events: none; }
+  @media (max-width: 600px) { #sc { right: 6px; bottom: 6px; width: 150px; height: 60px; } }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<a id="back" href="../">← portfolio</a>
+<canvas id="c" role="img" aria-label="DODGE のゲーム画面"></canvas>
+<div id="bar">
+  <button id="mute" type="button" aria-label="BGM をミュート" aria-pressed="false">♪</button>
+  <button id="pauseBtn" type="button" aria-label="ポーズ">Ⅱ</button>
+  <a id="back" href="../">← portfolio</a>
+</div>
 <iframe id="sc" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fapi.soundcloud.com%2Ftracks%2F2358811739&visual=true&show_comments=false"></iframe>
 <script src="img/player.js"></script>
 <script>
@@ -28,6 +38,8 @@ function resize() {
   const d = devicePixelRatio || 1
   W = innerWidth
   H = innerHeight
+  cv.style.width = W + 'px'
+  cv.style.height = H + 'px'
   cv.width = W * d
   cv.height = H * d
   ctx.setTransform(d, 0, 0, d, 0, 0)
@@ -42,22 +54,48 @@ const me = { x: W / 2, y: H * 0.8, tx: W / 2, ty: H * 0.8 }
 const boss = { x: W / 2, y: H * 0.2 }
 let state = 'title'
 let sparks = []
+let muted = false
+let bgmName = ''
+const coarse = matchMedia('(pointer: coarse)').matches
+const calm = matchMedia('(prefers-reduced-motion: reduce)')
+const spark = s => { if (!calm.matches) sparks.push(s) }
 let bullets, streams, t, graze, wait, stage, banner, deadAt, hp, inv, bgm
 
-cv.addEventListener('pointermove', e => { me.tx = e.clientX; me.ty = e.clientY })
+// 指の真下だと自機が隠れるので、タッチは少し上に出す
+function aimAt(e) {
+  me.tx = e.clientX
+  me.ty = e.pointerType === 'touch' ? Math.max(0, e.clientY - 70) : e.clientY
+}
+cv.addEventListener('pointermove', aimAt)
 cv.addEventListener('pointerdown', e => {
-  me.tx = e.clientX; me.ty = e.clientY
+  aimAt(e)
   if (state === 'title' || (state === 'over' && performance.now() - deadAt > 600)) start()
+  else if (state === 'pause') pause(false)
 })
 
+const pauseBtn = document.getElementById('pauseBtn')
 function pause(on) {
   state = on ? 'pause' : 'play'
   on ? bgm?.pause() : bgm?.play()
+  pauseBtn.textContent = on ? '▶' : 'Ⅱ'
+  pauseBtn.setAttribute('aria-label', on ? '再開' : 'ポーズ')
 }
-addEventListener('keydown', e => {
-  if (e.key !== 'p' && e.key !== 'P') return
+function togglePause() {
   if (state === 'play') pause(true)
   else if (state === 'pause') pause(false)
+}
+pauseBtn.onclick = togglePause
+
+const muteBtn = document.getElementById('mute')
+muteBtn.onclick = () => {
+  muted = !muted
+  muteBtn.setAttribute('aria-pressed', muted)
+  muteBtn.setAttribute('aria-label', muted ? 'BGM のミュートを解除' : 'BGM をミュート')
+  bgm?.setVolume(muted ? 0 : 60)
+}
+addEventListener('keydown', e => {
+  if (e.key === 'p' || e.key === 'P') togglePause()
+  else if (e.key === 'm' || e.key === 'M') muteBtn.click()
 })
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && state === 'play') pause(true)
@@ -70,6 +108,8 @@ function start() {
   state = 'play'
   bgm?.seekTo(0)
   bgm?.play()
+  pauseBtn.textContent = 'Ⅱ'
+  pauseBtn.setAttribute('aria-label', 'ポーズ')
 }
 
 function shoot(x, y, a, v, k = 'dot', r = 5) {
@@ -154,7 +194,7 @@ function update(dt) {
     if (!b.g && touch(b, b.r + 10)) {
       b.g = true
       graze++
-      sparks.push({ x: me.x, y: me.y, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, life: 0.3, c: '#fff' })
+      spark({ x: me.x, y: me.y, vx: (Math.random() - 0.5) * 120, vy: (Math.random() - 0.5) * 120, life: 0.3, c: '#fff' })
     }
   }
   bullets = bullets.filter(b => !b.dead && b.x > -50 && b.x < W + 50 && b.y > -400 && b.y < H + 50)
@@ -167,6 +207,7 @@ const ring = [[0, 0]]
 for (let i = 0; i < 12; i++) ring.push([Math.cos(i / 12 * TAU), Math.sin(i / 12 * TAU)])
 
 function touch(b, r) {
+  if (!mask) return false
   const { w, h, a } = mask
   const ox = b.x - me.x + w / 2, oy = b.y - me.y + h / 2
   if (ox < -r || oy < -r || ox > w + r || oy > h + r) return false
@@ -183,7 +224,7 @@ function hit() {
   }
   for (let i = 0; i < 20; i++) {
     const a = Math.random() * TAU, v = 80 + Math.random() * 160
-    sparks.push({ x: me.x, y: me.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.4, c: '#ffd166' })
+    spark({ x: me.x, y: me.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.4, c: '#ffd166' })
   }
 }
 
@@ -195,7 +236,7 @@ function die() {
   bgm?.pause()
   for (let i = 0; i < 40; i++) {
     const a = Math.random() * TAU, v = 60 + Math.random() * 240
-    sparks.push({ x: me.x, y: me.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.6, c: '#ff6b6b' })
+    spark({ x: me.x, y: me.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.5 + Math.random() * 0.6, c: '#ff6b6b' })
   }
   if (score() > best) {
     best = score()
@@ -242,7 +283,7 @@ function text(s, x, y, size, c = '#e8ecf4', align = 'center') {
 }
 
 function draw() {
-  ctx.fillStyle = 'rgba(11,13,20,0.35)'
+  ctx.fillStyle = calm.matches ? '#0b0d14' : 'rgba(11,13,20,0.35)'
   ctx.fillRect(0, 0, W, H)
 
   if (state !== 'title') {
@@ -270,10 +311,13 @@ function draw() {
 
   if (state === 'title') {
     text('DODGE', W / 2, H * 0.42, 56)
-    text('マウスで避ける。かすると加点。', W / 2, H * 0.42 + 44, 16, '#9aa3b8')
-    text('クリックで開始 / P でポーズ', W / 2, H * 0.42 + 80, 16, '#5ef2c2')
+    text(coarse ? '指でドラッグして避ける。かすると加点。' : 'マウスで避ける。かすると加点。', W / 2, H * 0.42 + 44, 16, '#9aa3b8')
+    text(coarse ? 'タップで開始' : 'クリックで開始 / P でポーズ / M でミュート', W / 2, H * 0.42 + 80, 16, '#5ef2c2')
     if (best) text(`BEST ${best}`, W / 2, H * 0.42 + 116, 14, '#9aa3b8')
-    text('Created by Claude Code — vibe coded', W / 2, H - 28, 13, '#9aa3b8')
+    // 狭い画面では右下のプレイヤーに重ならないよう、上にずらす
+    const low = W < 600 ? 84 : 28
+    if (bgmName) text(`♪ ${bgmName}`, W / 2, H - low - 24, 12, '#9aa3b8')
+    text('Created by Claude Code — vibe coded', W / 2, H - low, 13, '#9aa3b8')
     return
   }
 
@@ -290,12 +334,12 @@ function draw() {
   if (state === 'over') {
     text('GAME OVER', W / 2, H * 0.42, 48, '#ff6b6b')
     text(`${score()} 点  (${t.toFixed(1)}s / graze ${graze})`, W / 2, H * 0.42 + 40, 16)
-    text('クリックでリトライ', W / 2, H * 0.42 + 76, 16, '#5ef2c2')
+    text(coarse ? 'タップでリトライ' : 'クリックでリトライ', W / 2, H * 0.42 + 76, 16, '#5ef2c2')
   }
 
   if (state === 'pause') {
     text('PAUSE', W / 2, H * 0.42, 48)
-    text('P で再開', W / 2, H * 0.42 + 40, 16, '#5ef2c2')
+    text(coarse ? 'タップで再開' : 'P かクリックで再開', W / 2, H * 0.42 + 40, 16, '#5ef2c2')
   }
 }
 
@@ -311,9 +355,14 @@ requestAnimationFrame(loop)
 </script>
 <script src="https://w.soundcloud.com/player/api.js"></script>
 <script>
-{
+if (window.SC) {
   const w = SC.Widget('sc')
-  w.bind(SC.Widget.Events.READY, () => { bgm = w; w.setVolume(60); if (state === 'play') w.play() })
+  w.bind(SC.Widget.Events.READY, () => {
+    bgm = w
+    w.setVolume(muted ? 0 : 60)
+    w.getCurrentSound(s => { if (s) bgmName = `${s.title} - ${s.user?.username ?? ''}` })
+    if (state === 'play') w.play()
+  })
   w.bind(SC.Widget.Events.FINISH, () => { if (state === 'play') { w.seekTo(0); w.play() } })
 }
 </script>
