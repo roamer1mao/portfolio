@@ -9,7 +9,7 @@ Vite、Vanilla JavaScript、CSSで作られた1ページのポートフォリオ
 ```text
 .
 ├── index.html          # HTMLエントリ
-├── public/             # そのまま配信する静的ファイル（アイコン、logo.png、og.jpg、ミニアプリ）
+├── public/             # そのまま配信する静的ファイル（アイコン、logo.png、og.jpg、404.html、ミニアプリ）
 │   ├── dodge/          # 弾幕を避けるゲーム
 │   ├── tetris/         # テトリス
 │   ├── pomodoro/       # ポモドーロタイマーと学習ログ

@@ -20,6 +20,8 @@ const boardCanvas = document.getElementById('board');
 const boardCtx = boardCanvas.getContext('2d');
 const nextCanvas = document.getElementById('next');
 const nextCtx = nextCanvas.getContext('2d');
+const next2Canvas = document.getElementById('next2');
+const next2Ctx = next2Canvas.getContext('2d');
 const scoreEl = document.getElementById('score');
 const linesEl = document.getElementById('lines');
 const levelEl = document.getElementById('level');
@@ -34,6 +36,7 @@ const live = document.getElementById('live');
 const W = COLS * BLOCK;
 const H = ROWS * BLOCK;
 const NEXT = 120;
+const NEXT2 = 60;
 // retina でぼやけないように、描画用のバッファだけ大きくする
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 boardCanvas.width = W * DPR;
@@ -42,6 +45,9 @@ boardCtx.scale(DPR, DPR);
 nextCanvas.width = NEXT * DPR;
 nextCanvas.height = NEXT * DPR;
 nextCtx.scale(DPR, DPR);
+next2Canvas.width = NEXT2 * DPR;
+next2Canvas.height = NEXT2 * DPR;
+next2Ctx.scale(DPR, DPR);
 
 function loadBest() {
   try { return Number(localStorage.getItem('tetris.best')) || 0; } catch { return 0; }
@@ -68,15 +74,24 @@ function emptyGrid() {
   return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
 }
 
+// 7 種を 1 袋にして、袋が空になるまで順に出す（同じ形ばかり続かない）
+let bag = [];
 function randomPiece() {
-  const types = Object.keys(SHAPES);
-  const type = types[Math.floor(Math.random() * types.length)];
+  if (!bag.length) {
+    bag = Object.keys(SHAPES);
+    for (let i = bag.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [bag[i], bag[j]] = [bag[j], bag[i]];
+    }
+  }
+  const type = bag.pop();
   const shape = SHAPES[type].map(row => [...row]);
   return { type, shape, x: Math.floor((COLS - shape[0].length) / 2), y: 0 };
 }
 
 function resetGame() {
   grid = emptyGrid();
+  bag = [];
   score = 0;
   lines = 0;
   level = 1;
@@ -267,6 +282,18 @@ function draw() {
   }));
 
   if (current) {
+    // 落ちる場所を薄い枠で見せる
+    let drop = 0;
+    while (running && !collide(current, 0, drop + 1)) drop++;
+    if (drop > 0) {
+      boardCtx.strokeStyle = COLORS[current.type];
+      boardCtx.globalAlpha = 0.5;
+      boardCtx.lineWidth = 2;
+      current.shape.forEach((row, y) => row.forEach((value, x) => {
+        if (value) boardCtx.strokeRect((current.x + x) * BLOCK + 2, (current.y + y + drop) * BLOCK + 2, BLOCK - 4, BLOCK - 4);
+      }));
+      boardCtx.globalAlpha = 1;
+    }
     current.shape.forEach((row, y) => row.forEach((value, x) => {
       if (value) drawBlock(boardCtx, (current.x + x) * BLOCK, (current.y + y) * BLOCK, BLOCK, current.type);
     }));
@@ -274,16 +301,18 @@ function draw() {
 }
 
 function drawNext() {
-  nextCtx.clearRect(0, 0, NEXT, NEXT);
-  if (!next) return;
-  const size = 22;
-  const shapeWidth = next.shape[0].length * size;
-  const shapeHeight = next.shape.length * size;
-  const startX = (NEXT - shapeWidth) / 2;
-  const startY = (NEXT - shapeHeight) / 2;
-  next.shape.forEach((row, y) => row.forEach((value, x) => {
-    if (value) drawBlock(nextCtx, startX + x * size, startY + y * size, size, next.type);
-  }));
+  [[nextCtx, NEXT], [next2Ctx, NEXT2]].forEach(([ctx, dim]) => {
+    ctx.clearRect(0, 0, dim, dim);
+    if (!next) return;
+    const size = dim * 22 / NEXT;
+    const shapeWidth = next.shape[0].length * size;
+    const shapeHeight = next.shape.length * size;
+    const startX = (dim - shapeWidth) / 2;
+    const startY = (dim - shapeHeight) / 2;
+    next.shape.forEach((row, y) => row.forEach((value, x) => {
+      if (value) drawBlock(ctx, startX + x * size, startY + y * size, size, next.type);
+    }));
+  });
 }
 
 function update(time = 0) {

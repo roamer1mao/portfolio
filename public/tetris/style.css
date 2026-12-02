@@ -90,6 +90,8 @@ canvas { display: block; }
 .mobile-controls { display: none; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tools { display: flex; align-items: center; gap: 12px; }
+.mobile-next { display: none; }
+.mobile-next canvas { width: 100%; aspect-ratio: 1; }
 .keyboard-help { text-align: center; margin: 12px 0 0; color: var(--muted); font-size: 11px; }
 
 @media (max-width: 620px) {
@@ -103,6 +105,7 @@ canvas { display: block; }
   .stat strong { font-size: clamp(12px, 3.5vw, 18px); }
   .stat-label { font-size: 9px; }
   .side-panel { display: none; }
+  .mobile-next { display: block; }
   .board-wrap, #board { width: min(300px, calc(100vw - 98px)); }
   .board-wrap { height: calc(min(300px, calc(100vw - 98px)) * 2); }
   #board { height: calc(min(300px, calc(100vw - 98px)) * 2); }
