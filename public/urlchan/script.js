@@ -6,6 +6,7 @@ const SUB = 2, DT = 1000 / 60 / SUB;
 const SPEED = 6, FORCE = 0.0018, DASH = 22, REACH = 330, WIND = 0.4, PERIOD = 2.2;
 const HIGH = 70, CELL = 24, COLS = W / CELL, ROWS = Math.ceil(H / CELL);
 const KEY = 'urlchan';
+const HP = 3;
 
 const $ = id => document.getElementById(id);
 const cv = $('cv');
@@ -18,7 +19,25 @@ try {
   if (Array.isArray(v)) save = v.map(n => [1, 2, 3].includes(n) ? n : 0);
 } catch {}
 
-let engine, lv, num;
+// ステージごとの残り挑戦回数。どれかが 0 になったらゲームオーバー
+let hp = {};
+try {
+  const v = JSON.parse(localStorage.getItem(KEY + 'hp'));
+  for (const [k, n] of Object.entries(v ?? {})) if ([0, 1, 2, 3].includes(n)) hp[k] = n;
+} catch {}
+
+const left = i => hp[i] ?? HP;
+const dead = () => Object.values(hp).includes(0);
+const hearts = n => '♥'.repeat(n) + '♡'.repeat(HP - n);
+
+function store() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(save));
+    localStorage.setItem(KEY + 'hp', JSON.stringify(hp));
+  } catch {}
+}
+
+let engine, lv, num, seen;
 let dogs, bees, hives, walls, spikes, water, movers, crumble, rocks;
 let state, path, used, line, t, shake, volley, field, mapped, side;
 
@@ -36,6 +55,7 @@ function load(i) {
   field = null;
   line = null;
   bees = [];
+  clearFx();
 
   walls = lv.walls.map(r => Object.assign(rect(r, { isStatic: true, friction: 0.9 }), { box: r }));
   spikes = (lv.spikes || []).map(([x, y, w]) => Object.assign(rect([x, y, w, 28], { isStatic: true, label: 'spike' }), { box: [x, y, w, 28] }));
@@ -66,17 +86,29 @@ function load(i) {
   $('hint').textContent = lv.hint;
   $('result').hidden = $('select').hidden = true;
   hud();
+  if (dead()) panel('ゲームオーバー', 0);
 }
 
 function hit({ pairs }) {
   if (state !== 'run') return;
-  for (const { bodyA, bodyB } of pairs) {
+  for (const { bodyA, bodyB, collision } of pairs) {
     const a = bodyA.parent, b = bodyB.parent;
+    bump(a, b, collision.supports[0]);
+    bump(b, a, collision.supports[0]);
     const dog = a.label === 'dog' ? a : b.label === 'dog' ? b : null;
     if (!dog) continue;
     const other = dog === a ? b : a;
     if (['bee', 'spike', 'rock'].includes(other.label)) lose(dog);
   }
+}
+
+// 当たった勢いで煙を出す。見た目だけ
+function bump(a, b, at = a.position) {
+  if (a.label === 'line') {
+    if (b.isStatic && Body.getSpeed(a) > 3 && every('land', 0.3)) pop('puff', at.x, at.y);
+    if (b.label === 'bee' && t < b.rush && every('shove', 0.25)) pop('puff', b.position.x, b.position.y, 0.55);
+  }
+  if (a.label === 'rock' && b.label !== 'bee' && Body.getSpeed(a) > 4 && every('rock', 0.3)) crash(at.x, at.y);
 }
 
 function blockers() {
@@ -87,7 +119,7 @@ function blockers() {
 const clear = (a, b) => !Query.ray(blockers(), a, b, THICK).length;
 
 function start(p) {
-  if (state !== 'ready' || !clear(p, { x: p.x + 1, y: p.y })) return;
+  if (state !== 'ready' || dead() || !clear(p, { x: p.x + 1, y: p.y })) return;
   state = 'draw';
   path = [p];
 }
@@ -120,6 +152,9 @@ function release() {
   line = build(path);
   Composite.add(engine.world, [line, ...dogs, ...rocks]);
   state = 'run';
+  // 動き出した時点で減らす。途中で抜けても再読み込みしても戻らない
+  hp[num] = left(num) - 1;
+  store();
 }
 
 function build(pts) {
@@ -280,7 +315,7 @@ function tick() {
       const s = Math.sin(t / per * Math.PI * 2);
       Body.setPosition(m, { x: m.home.x + dx * s, y: m.home.y + dy * s }, true);
     }
-    for (const c of crumble) if (c.isStatic && t > c.box[4]) Body.setStatic(c, false);
+    for (const c of crumble) if (c.isStatic && t > c.box[4]) Body.setStatic(c, false), crash(c.position.x, c.position.y);
     for (const r of rocks) if (r.isStatic && t > r.wait) Body.setStatic(r, false);
     for (const h of hives) {
       h.wait -= DT / 1000;
@@ -291,7 +326,10 @@ function tick() {
       // 一斉突進。ためてから全員で飛ぶので、同じ側にまとまると線が倒れる
       if (lv.dash !== 0 && t >= volley) {
         volley += PERIOD;
-        for (const b of bees) if (dogs.some(d => Vector.magnitude(Vector.sub(d.position, b.position)) < REACH)) b.wind = t + WIND;
+        last.volley = t;
+        const go = bees.filter(b => dogs.some(d => Vector.magnitude(Vector.sub(d.position, b.position)) < REACH));
+        for (const b of go) b.wind = t + WIND;
+        if (go.length) pop('bang', go.reduce((s, b) => s + b.position.x, 0) / go.length, Math.min(...go.map(b => b.position.y)) - 55);
       }
       if (t >= volley - PERIOD + WIND + 0.3 && t - DT / 1000 < volley - PERIOD + WIND + 0.3) side = flank();
     }
@@ -299,27 +337,46 @@ function tick() {
     Engine.update(engine, DT);
   }
   shake *= 0.9;
+  tickFx(1 / 60);
+  for (const r of rocks) if (!r.wet && wet(r.position)) r.wet = true, dunk(r.position.x, wet(r.position)[1]);
   if (state !== 'run') return;
+  // 突進の直後に線が大きく動いたら
+  const since = t - last.volley - WIND;
+  if (since > 0 && since < 0.5 && Body.getSpeed(line) > 2.2 && every('push', 2)) {
+    pop('say', line.position.x, line.bounds.min.y - 60, 1, '押された!');
+  }
   for (const d of dogs) {
     const { x, y } = d.position;
-    if (y > H + 60 || x < -60 || x > W + 60 || water.some(([wx, wy, w, h]) => x > wx && x < wx + w && y > wy && y < wy + h)) lose(d);
+    const pool = wet(d.position);
+    if (pool) dunk(x, pool[1]);
+    if (pool || y > H + 60 || x < -60 || x > W + 60) lose(d, pool);
+    if (state !== 'run') break;
   }
   if (state === 'run' && t >= GOAL) win();
   hud();
 }
 
-function lose(dog) {
+const wet = ({ x, y }) => water.find(([wx, wy, w, h]) => x > wx && x < wx + w && y > wy && y < wy + h);
+
+function lose(dog, pool) {
+  if (state !== 'run') return;
+  if (!pool) pop('ink', dog.position.x, dog.position.y);
   state = 'lost';
   dog.hurt = true;
   if (!calm) shake = 18;
+  hud();
   finish('つながらなくなった…', 0);
 }
 
 function win() {
   state = 'won';
+  for (const { position: { x, y } } of dogs) pop('ring', x, y), pop('stars', x, y);
+  const top = dogs.reduce((a, b) => a.position.y < b.position.y ? a : b).position;
+  pop('say', top.x, top.y - 135, 1.1, 'GOOD!');
   const n = used <= lv.ink * 0.6 ? 3 : used <= lv.ink * 0.8 ? 2 : 1;
   save[num] = Math.max(save[num] || 0, n);
-  try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {}
+  delete hp[num];
+  store();
   finish(num === levels.length - 1 ? '全ステージ制覇！' : 'まもれた！', n);
 }
 
@@ -329,11 +386,17 @@ function finish(msg, n) {
   const run = engine;
   setTimeout(() => {
     if (engine !== run) return;
-    $('msg').textContent = msg;
-    $('got').textContent = n ? star(n) : '';
-    $('next').hidden = !n || num === levels.length - 1;
-    $('result').hidden = false;
+    panel(dead() ? 'ゲームオーバー' : msg, n);
   }, 700);
+}
+
+function panel(msg, n) {
+  $('msg').textContent = msg;
+  $('got').textContent = n ? star(n) : dead() ? '開けたステージは最初から' : `のこり ${hearts(left(num))}`;
+  $('got').className = n ? 'stars big' : 'life';
+  $('again').textContent = dead() ? '1面から' : 'もう一回';
+  $('next').hidden = !n || num === levels.length - 1;
+  $('result').hidden = false;
 }
 
 function hud() {
@@ -341,6 +404,12 @@ function hud() {
   $('ink').style.transform = `scaleX(${Math.max(0, rest)})`;
   $('stars').textContent = star(!used || rest >= 0.4 ? 3 : rest >= 0.2 ? 2 : 1);
   $('time').textContent = Math.max(0, GOAL - t).toFixed(1);
+  // 動いている間は、減る前の数を出す
+  const n = left(num) + (state === 'run' ? 1 : 0);
+  $('hp').textContent = hearts(n);
+  $('hp').setAttribute('aria-label', `のこり${n}回`);
+  if (seen?.num === num && n < seen.n) $('hp').animate(calm ? [] : [{ transform: 'scale(1.7)' }, { transform: 'rotate(-12deg)' }, { transform: 'none' }], 400);
+  seen = { num, n };
 }
 
 function menu() {
@@ -531,7 +600,7 @@ function drawFoe(b, f) {
     const v = Body.getVelocity(b), a = Math.atan2(v.y, v.x);
     ctx.save();
     ctx.rotate(a);
-    for (const [y, len] of [[-10, 26], [0, 38], [10, 22]]) curve('rgba(23,22,26,0.55)', 2.5, -22, y, -22 - len / 2, y * 1.2, -22 - len, y);
+    for (const [y, len, w] of [[-13, 24, 2.5], [0, 38, 4], [13, 28, 3]]) curve('rgba(23,22,26,0.65)', w, -20, y, -24 - len / 2, y * 1.7 - 5, -24 - len, y * 1.2 + 6);
     ctx.restore();
   }
   if (wind) {
@@ -699,6 +768,8 @@ function render(now) {
   } else if (path.length > 1) stroke(path);
   bees.forEach(b => drawFoe(b, f));
   water.forEach(w => drawWater(w, time));
+  if (state === 'run') fallLines();
+  drawFx();
 }
 
 // ---- 入力とループ ----
@@ -728,9 +799,19 @@ for (const type of ['pointerup', 'pointercancel']) {
 }
 
 const restart = () => { finger = null; load(num); };
-$('retry').onclick = $('again').onclick = restart;
+$('retry').onclick = restart;
+$('again').onclick = () => {
+  if (!dead()) return restart();
+  save = [];
+  hp = {};
+  store();
+  load(0);
+};
 $('next').onclick = () => load(num + 1);
-$('menu').onclick = () => { if (state === 'draw') restart(); menu(); };
+$('menu').onclick = () => {
+  if (state === 'draw' || state === 'run') restart();
+  if (!dead()) menu();
+};
 $('close').onclick = () => {
   $('select').hidden = true;
   if (state === 'won' || state === 'lost') $('result').hidden = false;
