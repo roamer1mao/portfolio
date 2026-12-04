@@ -69,6 +69,16 @@ const CONFIG = {
       claude: "created",
     },
     {
+      title: "URLちゃんをまもれ",
+      titleEn: "Protect URL-chan",
+      description: "線を1本描いて、影の群れから URLちゃんを10秒まもる物理パズル。全17ステージ。",
+      descriptionEn: "A physics puzzle: draw one line to shield URL-chan from a swarm of shadows for 10 seconds. 17 stages.",
+      tags: ["JavaScript", "Canvas", "Matter.js"],
+      demo: `${import.meta.env.BASE_URL}urlchan/`,
+      code: "https://github.com/roamer1mao/portfolio/tree/main/public/urlchan",
+      claude: "created",
+    },
+    {
       title: "nacut linux",
       description: "私が初めて作ったlinuxディストリビューションで、linuxカーネルベースのOS",
       descriptionEn: "The first Linux distribution I created—an OS based on the Linux kernel.",

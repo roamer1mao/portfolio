@@ -14,7 +14,8 @@ Vite、Vanilla JavaScript、CSSで作られた1ページのポートフォリオ
 │   ├── tetris/         # テトリス
 │   ├── pomodoro/       # ポモドーロタイマーと学習ログ
 │   ├── regex/          # 正規表現テスター
-│   └── catgrid/        # 猫の論理パズル
+│   ├── catgrid/        # 猫の論理パズル
+│   └── urlchan/        # 線を描いて守る物理パズル
 ├── src/main.js         # 表示内容と画面の挙動
 ├── src/scene.js        # ヒーローの3Dシーン（three.js、遅延読み込み）
 ├── src/cockpit.svg     # ヒーロー手前の運転席
@@ -75,7 +76,7 @@ bun run preview
 
 ## ライセンス
 
-- **ミニアプリのコード**（`public/` の dodge・tetris・pomodoro・catgrid・regex）は MIT ライセンスです。自由に使えます。
+- **ミニアプリのコード**（`public/` の dodge・tetris・pomodoro・catgrid・regex・urlchan）は MIT ライセンスです。自由に使えます。
 - **それ以外**（ポートフォリオ本体、文章、デザイン、`public/dodge/img/` の画像、`public/logo.png`）は、見るために公開しているだけで、コピー・改変・再配布の許可は出していません。使いたいときは、事前に連絡してください。
 
 詳しくは `LICENSE` を見てください。

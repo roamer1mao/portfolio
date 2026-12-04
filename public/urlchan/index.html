@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" type="image/png" href="../logo.png">
+  <title>URLちゃんをまもれ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;700;800&family=Noto+Sans+JP:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <a class="back" href="../">← portfolio</a>
+    <header class="top">
+      <button id="menu" type="button">ステージ</button>
+      <h1 id="name"></h1>
+      <button id="retry" type="button">やり直し</button>
+    </header>
+
+    <div class="bar">
+      <div class="ink"><i id="ink"></i></div>
+      <span id="stars" class="stars"></span>
+      <output id="time">10.0</output>
+    </div>
+
+    <div class="stage">
+      <canvas id="cv" width="720" height="1280" aria-label="線を描いてURLちゃんをまもる"></canvas>
+      <p id="hint"></p>
+
+      <div id="result" class="panel" hidden>
+        <p id="msg"></p>
+        <p id="got" class="stars big"></p>
+        <div class="row">
+          <button id="again" type="button">もう一回</button>
+          <button id="next" type="button" class="primary">次へ</button>
+        </div>
+      </div>
+
+      <div id="select" class="panel list" hidden>
+        <div id="grid" class="grid"></div>
+        <button id="close" type="button">とじる</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js" integrity="sha512-6+7rTBmR6pRFe9fa0vCFjFaHZj/XYa7774bEBzRtxgdpIJOS++R3cKd6Prg/eJmxtsJotd8KAg4g57uuVQsZKA==" crossorigin="anonymous"></script>
+  <script src="levels.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
